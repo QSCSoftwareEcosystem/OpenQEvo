@@ -14,7 +14,7 @@
 into discoverable, tested, and reusable Python components through a common
 method interface, registry, framework adapters, and structured context.**
 
-[![CI](https://github.com/QSCSoftwareThrust/OpenQEvo/actions/workflows/ci.yml/badge.svg)](https://github.com/QSCSoftwareThrust/OpenQEvo/actions/workflows/ci.yml)
+[![CI](https://github.com/QSCSoftwareEcosystem/OpenQEvo/actions/workflows/ci.yml/badge.svg)](https://github.com/QSCSoftwareEcosystem/OpenQEvo/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10--3.12-306A91)](pyproject.toml)
 [![Maturity](https://img.shields.io/badge/Maturity-Prototype-AE1935)](#project-status)
 
@@ -38,10 +38,10 @@ reproducible evidence and future workflow integration. Open the
 reader-controlled Live/Still tracing.*
 
 > [!IMPORTANT]
-> openQEvo is a source-installable, pre-alpha prototype—not a published
-> release. The native product formulas are executable references with shared
-> conformance evidence but still await Algorithms Thrust approval, and the project license is
-> undecided.
+> openQEvo is a pre-alpha prototype preparing its first tagged release
+> (`0.1.0`, BSD-3-Clause). The native product formulas and qDRIFT are
+> executable references with shared conformance evidence; they ship labelled as
+> pending Algorithms Thrust review, and Qrack ships as experimental.
 
 ## At a glance
 
@@ -51,9 +51,9 @@ reader-controlled Live/Still tracing.*
 | **Ecosystem area** | Applications |
 | **Primary users** | Quantum-algorithm researchers, framework integrators, and QSC software teams |
 | **Maturity** | Prototype (`Development Status :: 2 - Pre-Alpha`) |
-| **Current milestone** | Review the completed MPV evidence and resolve release formalities. |
+| **Current milestone** | Tag and publish the `0.1.0` release. |
 | **Lead / contact** | Project owner via the [OpenQEvo issue tracker](https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues) |
-| **Last reviewed** | 2026-09-14 |
+| **Last reviewed** | 2026-12-10 |
 
 ## Why this matters
 
@@ -113,7 +113,7 @@ python examples/trotter_convergence.py \
 
 ## Project status
 
-Status below reflects the repository on 2026-09-11.
+Status below reflects the repository on 2026-12-10.
 
 | Capability | Status | Evidence / boundary |
 | --- | --- | --- |
@@ -127,20 +127,20 @@ Status below reflects the repository on 2026-09-11.
 | Interaction-picture evolution | Experimental | Dense midpoint integration with a documented reference/perturbation split; no circuit or asymptotic resource model |
 | Linear annealing evolution | Experimental | Dense midpoint evolution from a transverse-field or caller-supplied driver to a target Hamiltonian |
 | Shared conformance | Implemented | Native, Qiskit, and PennyLane conventions are exercised on sign, coefficient, qubit-order, time, and term-order controls |
-| Qiskit adapter | Implemented | Explicit product-formula synthesis, circuit output, compiled logical costs, and dependency-conditional tests |
-| PennyLane adapter | Implemented | Explicit sign/order mapping, circuit output, compiled reference costs, and dependency-conditional tests |
+| Qiskit adapter | Implemented | Explicit product-formula synthesis, circuit output, compiled logical costs; tests run in a dedicated CI job that fails on skips |
+| PennyLane adapter | Implemented | Explicit sign/order mapping, circuit output, compiled reference costs; tests run in a dedicated CI job that fails on skips |
 | Qrack adapter | Experimental | Optional implementation with 7 fake-runtime integration tests; GPU/OpenCL validation remains pending |
 | Structured context and recommendations | Available | Schema-validated method metadata, selection rules, and executable recommendation payloads |
-| PyPI distribution | Planned | Source install works; no public package is claimed |
-| Spack packaging | Staged | A development Spack repository is included; immutable release versions and upstream Spack submission remain pending |
-| License and citation metadata | Blocked | License decision, `LICENSE`, and `CITATION.cff` are required before release |
+| PyPI distribution | Ready | Wheel and sdist build; CI installs the wheel in a clean environment and runs the examples; a tag-triggered trusted-publishing workflow is included |
+| Spack packaging | Staged | A development Spack repository is included; the `0.1.0` version and checksum are added once the tag exists |
+| License and citation metadata | Available | BSD-3-Clause `LICENSE` and `CITATION.cff` |
 
 ## Quick start
 
 ### Install from source
 
 ```bash
-git clone https://github.com/QSCSoftwareThrust/OpenQEvo.git
+git clone https://github.com/QSCSoftwareEcosystem/OpenQEvo.git
 cd OpenQEvo
 python -m pip install -e .
 ```
@@ -237,18 +237,20 @@ supported adapters explicitly in CI.
   compatibility promise. Automated method selection remains roadmap work. The
   expanded native study is still limited to small systems that permit exact
   dense references.
-- The package is not on PyPI. A development Spack recipe is included, but it
-  must gain immutable tagged-release versions and HPC validation before an
-  upstream Spack submission.
-- Licensing, citation, and approved QSC acknowledgment language remain open.
+- The package is not yet on PyPI. The development Spack recipe gains its
+  immutable `0.1.0` version once the release is tagged; HPC validation precedes
+  an upstream Spack submission.
+- The approved QSC funding acknowledgment has not yet been added.
+- The test suite validates the research corpus and archived experiment bundles,
+  so run it from a git checkout; the sdist ships the package, docs, and runtime
+  context only.
 
 ## Cross-project responsibilities
 
 | Project | Contribution | Coordination |
 | --- | --- | --- |
-| **Project owner** | Implementation, context, schema, validation, packaging, documentation, and release coordination | `dev` until the MPV milestone |
-| **AS — Agentic Software** | Method-selection and future MCP/RAG orchestration boundary | [Issue #3](https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues/3), [Issue #7](https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues/7) |
-| **HW / DS / SE** | Historical responsibility labels; no active delivery team | Issues #1, #2, and #4 closed |
+| **Project owner** | Implementation, context, schema, validation, packaging, documentation, release coordination, and the recommendation contract | Pull requests into `main` |
+| **AS / HW / DS / SE** | Historical responsibility labels; no active delivery team. MCP/RAG orchestration is out of scope for OpenQEvo | Issues #1–#4 and #7 closed |
 
 ## Documentation
 
@@ -278,15 +280,13 @@ development setup, tests, style checks, and the review process.
 
 ## Citation and acknowledgment
 
-A preferred citation and approved QSC funding acknowledgment have not yet been
-published. Add `CITATION.cff` and the approved acknowledgment before the first
-public release.
+Cite OpenQEvo using [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this
+repository" button renders it). The approved QSC funding acknowledgment will be
+added when it is provided.
 
 ## License
 
-The license is **not yet decided**. A `LICENSE` file and matching package
-metadata are required before this repository is distributed as released
-software.
+OpenQEvo is released under the [BSD 3-Clause License](LICENSE).
 
 ## Contact
 

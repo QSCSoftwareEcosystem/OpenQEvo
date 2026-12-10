@@ -16,7 +16,14 @@ from openqevo.base import EvolutionMethod
 
 _METHODS: dict[str, type[EvolutionMethod]] = {}
 
-CONTEXT_DIR = Path(__file__).resolve().parent.parent.parent / "context"
+# Installed wheels carry context inside the package; source checkouts and
+# editable installs read the repository-level context/ directory.
+_PACKAGED_CONTEXT_DIR = Path(__file__).parent / "context"
+CONTEXT_DIR = (
+    _PACKAGED_CONTEXT_DIR
+    if _PACKAGED_CONTEXT_DIR.is_dir()
+    else Path(__file__).resolve().parent.parent.parent / "context"
+)
 METHOD_CONTEXT_DIR = CONTEXT_DIR / "methods"
 METHOD_SCHEMA_PATH = CONTEXT_DIR / "schema" / "method.schema.json"
 

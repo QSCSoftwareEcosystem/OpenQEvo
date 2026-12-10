@@ -18,4 +18,11 @@ OpenQEvo should own the context stack, method metadata, selection-rule source ma
 
 ## Current decision
 
-Project preference is external AS orchestration. OpenQEvo should not grow a full RAG/search/recommendation agent until the project explicitly decides otherwise.
+Decided by the project owner on 2026-12-10, closing Issues #3 and #7: the
+recommendation schema is accepted as it stands for `0.1.0`. OpenQEvo owns the
+context stack, the recommendation schema, its examples, and
+`openqevo.execute_recommendation(...)`. Retrieval, ranking, user clarification,
+and MCP/RAG orchestration are out of scope; no AS team is contributing, and
+any external orchestrator integrates through the versioned schemas alone.
+Optional fields (user query, Hamiltonian features, backend constraints,
+ranking, provenance) are added only when a consumer requires them.

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64", "setuptools-scm>=8"]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Open library for quantum evolution operators — packaging Algorithms Thrust methods into reusable software"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "TBD"}
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [
     {name = "QSC Software Thrust"},
 ]
@@ -51,8 +52,16 @@ visualization = [
 Repository = "https://github.com/QSCSoftwareEcosystem/OpenQEvo"
 Issues = "https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["openqevo", "openqevo.adapters", "openqevo.methods", "openqevo.context"]
+
+# Wheels ship the runtime part of the repository context/ as openqevo/context.
+[tool.setuptools.package-dir]
+"" = "src"
+"openqevo.context" = "context"
+
+[tool.setuptools.package-data]
+"openqevo.context" = ["methods/*.json", "schema/*.json"]
 
 [tool.ruff]
 line-length = 88
