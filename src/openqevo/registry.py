@@ -16,7 +16,10 @@ from openqevo.base import EvolutionMethod
 
 _METHODS: dict[str, type[EvolutionMethod]] = {}
 
-CONTEXT_DIR = Path(__file__).resolve().parent.parent.parent / "context"
+# openqevo/context symlinks to the repository context/ so wheels ship it.
+# shortcut: git on Windows without core.symlinks breaks editable installs;
+# copy context into the package at build time if Windows dev is needed.
+CONTEXT_DIR = Path(__file__).parent / "context"
 METHOD_CONTEXT_DIR = CONTEXT_DIR / "methods"
 METHOD_SCHEMA_PATH = CONTEXT_DIR / "schema" / "method.schema.json"
 

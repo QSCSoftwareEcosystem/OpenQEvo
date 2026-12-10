@@ -40,3 +40,34 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[docs]"
       - run: sphinx-build -b html docs docs/_build/html
+
+  adapters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,adapters]"
+      # Supported adapters must run here, not skip on a missing dependency.
+      - run: |
+          pytest -v --tb=short -rs | tee pytest.out
+          ! grep -q SKIPPED pytest.out
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build && python -m build
+      - name: Install the wheel in a clean environment and run the examples
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          cp examples/*.py /tmp && cd /tmp
+          for example in advanced_evolution recommendation_execution trotter_convergence; do
+            /tmp/clean/bin/python -I "$example.py"
+          done
+          /tmp/clean/bin/python -I -c "import openqevo; from openqevo.registry import get_context; missing = [n for n in openqevo.list_methods() if get_context(n) is None]; assert not missing, missing"

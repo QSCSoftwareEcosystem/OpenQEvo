@@ -1,25 +1,24 @@
 # OpenQEvo roadmap
 
-_Last reviewed: 2026-08-25_
+_Last reviewed: 2026-12-10_
 
 > [!IMPORTANT]
-> The original June 2026 release target was not completed. The package contains
-> `0.1.0` version metadata, but OpenQEvo is still a source-installable,
-> pre-alpha prototype. This roadmap uses verified release gates instead of
-> presenting the historical target as a current commitment.
+> The MPV milestone is complete and merged into `main`. The `0.1.0` release
+> is prepared (license, citation, packaging, CI); tagging and PyPI publication
+> are the remaining owner actions. The original June 2026 target was not met.
 
 ## Current baseline
 
 | Area | Verified repository state |
 | --- | --- |
 | Package foundation | `src/` layout, `pyproject.toml`, registry, method contract, tests, and CI are present. |
-| Native methods | Exact evolution, first-/second-order Trotter references, and a qDRIFT randomized baseline are available; the approximation methods still need Algorithms Thrust review. |
+| Native methods | Exact evolution, first-/second-order Trotter, qDRIFT, and experimental dense Krylov, interaction-picture, and annealing references; Trotter and qDRIFT ship labelled as pending Algorithms Thrust review. |
 | Context | Schema-validated metadata exists for native and adapter methods, with selection rules and executable recommendation examples. Research notes alone are not registered package methods. |
-| Qiskit | Adapter and 9 dependency-conditional tests are implemented. |
-| PennyLane | Adapter and 9 dependency-conditional tests are implemented. |
-| Qrack | Experimental optional adapter and 7 fake-runtime tests are implemented; GPU/OpenCL validation remains host-dependent. |
-| Distribution | Editable source installation works; no PyPI release or Spack recipe is claimed. |
-| Release stewardship | License, citation metadata, approved acknowledgment, and stable-support policy remain open. |
+| Qiskit | Adapter implemented; CI runs its tests with the dependency installed and fails on skips. |
+| PennyLane | Adapter implemented; CI runs its tests with the dependency installed and fails on skips. |
+| Qrack | Experimental optional adapter with fake-runtime tests; ships as experimental, GPU/OpenCL validation deferred to a capable host. |
+| Distribution | Wheel installs cleanly (verified in CI); tag-triggered PyPI trusted-publishing workflow and a development Spack recipe are included. |
+| Release stewardship | BSD-3-Clause license and `CITATION.cff` added; approved acknowledgment and stable-API policy remain open. |
 
 ## First release objective
 

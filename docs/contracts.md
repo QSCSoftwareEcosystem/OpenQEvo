@@ -110,6 +110,8 @@ result = openqevo.execute_recommendation(
 )
 ```
 
-Retrieval, ranking, clarification, and orchestration remain outside OpenQEvo.
+Retrieval, ranking, clarification, and orchestration remain outside OpenQEvo
+(owner decision recorded in
+`context/selection/recommendation_orchestration.md`).
 The stable integration boundary is the versioned input schema, method metadata,
 recommendation schema, and structured result metadata.

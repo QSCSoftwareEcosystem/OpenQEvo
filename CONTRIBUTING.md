@@ -22,7 +22,7 @@ If you have a time-evolution script you'd like to integrate:
 ## Development setup
 
 ```bash
-git clone https://github.com/QSCSoftwareThrust/OpenQEvo.git
+git clone https://github.com/QSCSoftwareEcosystem/OpenQEvo.git
 cd OpenQEvo
 pip install -e ".[dev]"
 ```

@@ -1,0 +1,10 @@
+# Keep the sdist to code, tests, docs, and the runtime context; research
+# material, experiment bundles, and generated assets stay in the repository.
+prune .github
+prune graphify-out
+prune experiments
+prune tests
+prune context
+graft context/methods
+graft context/schema
+graft context/selection

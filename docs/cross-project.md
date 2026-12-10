@@ -1,7 +1,8 @@
 # Cross-project workflow
 
-openQEvo is now maintained directly by the project owner, with the Agentic
-Software (AS) team retaining its own method-selection and orchestration work.
+openQEvo is now maintained directly by the project owner. The Agentic
+Software (AS) team is not contributing, and MCP/RAG orchestration is out of
+scope.
 The original cross-thrust map below is historical context, not an active
 handoff model.
 
@@ -118,17 +119,14 @@ Legend: green = done, orange = in progress, red = blocked/waiting, gray = future
 ### Delivery ownership
 
 The project owner owns implementation, context curation, schema decisions,
-validation, documentation, packaging, release coordination, and triage. AS
-owns the remaining agentic work in [Issue #3](https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues/3)
-and [Issue #7](https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues/7).
-The closed HW, DS, and SE labels are historical only and create no delivery
-dependency.
+validation, documentation, packaging, release coordination, triage, and the
+recommendation contract. The closed AS, HW, DS, and SE labels are historical
+only and create no delivery dependency.
 
 ### Development branch policy
 
-All current work remains on `dev`; no feature PR is required while the owner
-iterates toward the agreed MPV milestone. Merge `dev` into `main` only after
-the MPV scope and its validation evidence are complete.
+The MPV was merged from `dev` into `main` on 2026-09-14. Further work lands
+on `main` through pull requests that pass CI.
 
 ### Current execution status — 2026-09-14
 
@@ -154,43 +152,28 @@ the MPV scope and its validation evidence are complete.
   dense Krylov implementation; it does not imply a scalable solver or
   hardware-ready Krylov method.
 
-### Priority 0 — Close the AS contract decision
+### Completed on 2026-12-10
 
-- **AS closes the recommendation-contract review in
-  [Issue #7](https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues/7).**
-  Decide whether the recommendation schema needs user-query,
-  Hamiltonian-feature, backend-constraint, ranking, or provenance fields, then
-  record the OpenQEvo versus external-orchestrator boundary. The project owner
-  will keep executable context examples aligned with that decision.
+- **AS is not contributing; the owner closed Issues #3 and #7.** The
+  recommendation schema is accepted as it stands, and MCP/RAG orchestration is
+  out of scope (see `context/selection/recommendation_orchestration.md`).
+- **MPV accepted and `0.1.0` prepared:** BSD-3-Clause license, `CITATION.cff`,
+  packaged runtime context (the installed wheel previously could not find
+  `context/`), CI jobs for the Qiskit/PennyLane adapters and for a clean wheel
+  install, and a tag-triggered PyPI workflow.
+- **External gates:** Trotter and qDRIFT ship labelled as pending Algorithms
+  Thrust review; Qrack ships as experimental until GPU/OpenCL validation on a
+  capable host.
 
-### Priority 1 — Review the completed MPV
+### Remaining owner actions for `0.1.0`
 
-1. **Complete (2026-09-14):** hydrate `context/selection/rules.json` and
-   revise its stale interaction-picture executability rationale.
-2. **Complete (2026-09-14):** validate the experimental dense Krylov,
-   interaction-picture, and annealing references with the complete readable
-   local test suite.
-3. **Out of MVP scope:** publication drafting, authorship, affiliations, venue,
-   acknowledgments, and submission review are deferred until a later project
-   phase.
-4. **Owner review remaining:** resolve the release formalities listed below
-   before a public release.
+1. Configure the PyPI trusted publisher (repository `OpenQEvo`, workflow
+   `release.yml`, environment `pypi`), then push tag `v0.1.0`.
+2. Add the `0.1.0` version and checksum to `spack/packages/py-openqevo`.
+3. Add the approved QSC funding acknowledgment when it is provided.
+4. Decide on `main` branch protection.
 
-AS may implement the MCP/RAG layer after its schema and ownership decisions
-are recorded; it is not a prerequisite for the MPV milestone.
-
-### Priority 2 — Defer release formalities until after MPV
-
-The following are not current development blockers and will be scheduled after
-the MPV scope is accepted:
-
-- License, citation, PyPI, and branch-protection decisions.
-- Qrack GPU/OpenCL validation and supported-adapter release gates.
-- Upstream Spack publication. Spack is an HPC package manager; the local recipe
-  is ready for development use, while upstream Spack needs a fixed release tag
-  so installations can reproduce one exact source version on a cluster.
-
-### Priority 3 — Expand methods deliberately
+### After `0.1.0` — Expand methods deliberately
 
 Hardware-aware routing, advanced interaction-picture and annealing schedules,
 scalable Krylov solvers, and automated selection remain research or roadmap
