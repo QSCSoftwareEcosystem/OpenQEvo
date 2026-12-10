@@ -52,13 +52,16 @@ visualization = [
 Repository = "https://github.com/QSCSoftwareEcosystem/OpenQEvo"
 Issues = "https://github.com/QSCSoftwareEcosystem/OpenQEvo/issues"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["openqevo", "openqevo.adapters", "openqevo.methods", "openqevo.context"]
 
-# src/openqevo/context is a symlink to the repository-level context/ directory;
-# only the files the runtime reads are shipped.
+# Wheels ship the runtime part of the repository context/ as openqevo/context.
+[tool.setuptools.package-dir]
+"" = "src"
+"openqevo.context" = "context"
+
 [tool.setuptools.package-data]
-openqevo = ["context/methods/*.json", "context/schema/*.json"]
+"openqevo.context" = ["methods/*.json", "schema/*.json"]
 
 [tool.ruff]
 line-length = 88
