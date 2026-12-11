@@ -16,8 +16,11 @@ Use first-order formulas for shallow baselines or exploratory runs. Use second-o
 
 ## Beyond second order
 
-OpenQEvo executes first, second and fourth order; `trotter_s4` is Suzuki's
-fractal fourth-order formula, five `trotter_s2` stages per step. That is
+OpenQEvo executes first, second, fourth and eighth order. `trotter_s4` is
+Suzuki's fractal fourth-order formula, five `trotter_s2` stages per step;
+`trotter_s8` is Maležič and Ostmeyer's 21-stage composition
+(`trotter-malezic-ostmeyer-8th-order-schemes`), which pays off below an error
+of about 1e-4. That is
 Ostmeyer's best unitary fourth-order scheme when the number of stages grows
 with system size, but for two-term splittings, and beyond fourth order,
 higher order should not mean fractal Suzuki recursions: optimized
@@ -33,8 +36,8 @@ OpenQEvo method; the classical combination can be assembled by the user from
 `trotter_s2` runs.
 
 Newer work: Maležič and Ostmeyer publish 8th-order compositions with full
-coefficients; the 21-stage composition of second-order steps fits the stage
-list `trotter_s4` already uses and does best when many terms are applied one
+coefficients; the 21-stage composition of second-order steps is `trotter_s8`
+and does best when many terms are applied one
 by one (`trotter-malezic-ostmeyer-8th-order-schemes`). In their noisy
 simulation, second order stays best at two-qubit error around 1e-3 even with
 zero-noise extrapolation; higher order pays from about 1e-4
