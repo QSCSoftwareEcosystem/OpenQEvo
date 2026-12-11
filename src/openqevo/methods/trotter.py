@@ -22,7 +22,7 @@ from openqevo.hamiltonian import (
     hamiltonian_provenance,
     term_labels,
 )
-from openqevo.operations import trotter_operation_sequence
+from openqevo.operations import SUZUKI4_STAGES, trotter_operation_sequence
 from openqevo.registry import register
 from openqevo.result import (
     EvolutionCosts,
@@ -186,6 +186,89 @@ class TrotterSecondOrder(EvolutionMethod):
         )
         if isinstance(terms, PauliHamiltonian):
             raw_sequence = trotter_operation_sequence(terms, t, steps=steps, order=2)
+            sequence = raw_sequence.compact_adjacent()
+            circuit = sequence.compile_reference()
+            costs = EvolutionCosts(
+                formula_level_pauli_operations=len(raw_sequence.operations),
+                adjacent_merged_pauli_operations=len(sequence.operations),
+                compiled_one_qubit_gates=circuit.one_qubit_gates,
+                compiled_two_qubit_gates=circuit.two_qubit_gates,
+                circuit_depth=circuit.depth,
+            )
+            output = _select_output(
+                representation=representation,
+                unitary_factory=lambda: self.evolve(terms, t, steps=steps),
+                sequence=sequence,
+                circuit=circuit,
+            )
+        else:
+            _require_dense_unitary_output(representation)
+            output = self.evolve(terms, t, steps=steps)
+        return _trotter_result(
+            method=self,
+            terms=terms,
+            t=t,
+            steps=steps,
+            labels=labels,
+            output=output,
+            representation=representation,
+            costs=costs,
+        )
+
+
+@register("trotter_s4")
+class TrotterFourthOrder(EvolutionMethod):
+    """Suzuki's fourth-order fractal product formula."""
+
+    description = (
+        "Fourth-order Suzuki formula: "
+        "[S2(p dt)^2 S2((1-4p) dt) S2(p dt)^2]^n, p = 1/(4 - 4^(1/3))"
+    )
+    source = "openqevo"
+
+    def evolve(
+        self,
+        terms: HamiltonianInput,
+        t: float,
+        **params: Any,
+    ) -> NDArray[np.complexfloating]:
+        """Approximate exp(-i H t) using fourth-order Suzuki.
+
+        Parameters
+        ----------
+        terms : list of ndarray
+            Hermitian matrices H_k where H = sum(terms).
+        t : float
+            Total evolution time.
+        **params
+            steps : int
+                Number of fourth-order steps (required).
+        """
+        steps = _step_count(params)
+        matrix_terms = dense_terms(terms)
+        dt = t / steps
+        step_unitary = np.eye(matrix_terms[0].shape[0], dtype=complex)
+        for weight in SUZUKI4_STAGES:
+            half = weight * dt / 2
+            for h_k in list(matrix_terms) + list(reversed(matrix_terms)):
+                step_unitary = expm(-1j * h_k * half) @ step_unitary
+        return np.linalg.matrix_power(step_unitary, steps)
+
+    def run(
+        self,
+        terms: HamiltonianInput,
+        t: float,
+        **params: Any,
+    ) -> EvolutionResult:
+        representation = _result_representation(params)
+        steps = _step_count(params)
+        labels = term_labels(terms)
+        costs = EvolutionCosts(
+            formula_level_pauli_operations=10 * steps * len(labels),
+            adjacent_merged_pauli_operations=10 * steps * (len(labels) - 1) + 1,
+        )
+        if isinstance(terms, PauliHamiltonian):
+            raw_sequence = trotter_operation_sequence(terms, t, steps=steps, order=4)
             sequence = raw_sequence.compact_adjacent()
             circuit = sequence.compile_reference()
             costs = EvolutionCosts(

@@ -15,7 +15,7 @@
   ],
   "implications": [
     "OpenQEvo's trotter_s1 applies terms in input order each step, and trotter_s2 applies a forward half-step sweep followed by a reversed half-step sweep. These match the S_1 and S_2 of Propositions 15 and 16, with OpenQEvo term index k corresponding to gamma = k + 1, so the bounds apply directly to the circuits OpenQEvo builds for a given term order.",
-    "Before running a steps sweep, a recommender can estimate the number of steps from the bound. For trotter_s1, the total error is at most (t^2/(2r)) times the commutator sum; for trotter_s2, at most (t^3/r^2) times [(1/12)(first sum) + (1/24)(second sum)] of Proposition 16. Treat the result as an upper estimate and confirm it against exact evolution on small instances.",
+    "Before running a steps sweep, a recommender can estimate the number of steps from the bound. For trotter_s1, the total error is at most (t^2/(2r)) times the commutator sum; for trotter_s2, at most (t^3/r^2) times [(1/12)(first sum) + (1/24)(second sum)] of Proposition 16. openqevo.estimate_trotter_steps and trotter_error_bound (src/openqevo/workloads.py) implement this for PauliHamiltonian input, bounding each nested-commutator spectral norm by the coefficient 1-norm of its Pauli expansion, so the result remains an upper bound. Treat it as an upper estimate and confirm against exact evolution on small instances.",
     "With matrix_terms input, the caller chooses the grouping, for example commuting groups or a T+V split, and the bounds apply to those groups. That route produces a dense unitary only, not a circuit.",
     "Because the bounds depend on ordering, term ordering is a legitimate tuning knob for prefactors when steps are tight. It does not change the asymptotic step-count scaling."
   ],

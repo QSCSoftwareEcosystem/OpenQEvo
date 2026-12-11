@@ -6,6 +6,7 @@ import pytest
 pennylane = pytest.importorskip("pennylane")
 
 import openqevo  # noqa: E402
+from openqevo.conformance import phase_aligned_operator_error  # noqa: E402
 
 SIGMA_X = np.array([[0, 1], [1, 0]], dtype=complex)
 SIGMA_Y = np.array([[0, -1j], [1j, 0]], dtype=complex)
@@ -84,3 +85,13 @@ class TestPennyLaneAdapter:
     def test_zero_steps_raises(self):
         with pytest.raises(ValueError, match="at least 1"):
             self.method.evolve([SIGMA_Z], t=1.0, steps=0)
+
+
+def test_fourth_order_matches_native_trotter_s4():
+    hamiltonian = openqevo.heisenberg_chain(3)
+    native = openqevo.get("trotter_s4").evolve(hamiltonian, t=0.7, steps=2)
+    adapter = openqevo.get("pennylane_trotter").evolve(
+        hamiltonian, t=0.7, steps=2, order=4
+    )
+
+    assert phase_aligned_operator_error(native, adapter) < 1e-10

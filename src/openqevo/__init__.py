@@ -19,9 +19,11 @@ from openqevo.result import EvolutionCosts, EvolutionResult
 from openqevo.workloads import (
     commutator_graph_density,
     controlled_pauli_hamiltonian,
+    estimate_trotter_steps,
     h2_two_qubit,
     heisenberg_chain,
     transverse_field_ising,
+    trotter_error_bound,
 )
 
 __all__ = [
@@ -35,6 +37,7 @@ __all__ = [
     "ReferenceCircuit",
     "commutator_graph_density",
     "controlled_pauli_hamiltonian",
+    "estimate_trotter_steps",
     "execute_recommendation",
     "get",
     "h2_two_qubit",
@@ -42,4 +45,5 @@ __all__ = [
     "list_methods",
     "list_methods_detail",
     "transverse_field_ising",
+    "trotter_error_bound",
 ]

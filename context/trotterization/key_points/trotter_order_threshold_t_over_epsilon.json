@@ -13,12 +13,12 @@
     "Thresholds are for the specific best formulas named (BM4M6, PPBCM6m9, YP8m8, SS10s35) and test ensembles. Morales notes the threshold depends on the Hamiltonian class and on term norms when there are more than two terms.",
     "Asymptotic thresholds can be wrong by orders of magnitude when they imply large time steps; the non-asymptotic procedure (Eqs. threshold_timestep, fermTthresh) is required.",
     "Eigenvalue-error thresholds assume enough steps that eigenvalue error dominates the spectral-norm error; for YP8m8 the two differ by a factor of about 65.",
-    "OpenQEvo cannot act on a recommendation for order 4 or higher: only trotter_s1 and trotter_s2 are executable."
+    "OpenQEvo executes order 4 only as Suzuki's fractal formula (trotter_s4). Optimized 4th-order formulas and 6th order and above are not executable."
   ],
   "implications": [
     "Ask for T (or the target eigenvalue precision epsilon_H) and epsilon before recommending trotter_s2 for anything beyond small, low-precision or NISQ-scale runs.",
     "For large T/epsilon (fault-tolerant chemistry, roughly 1e7 and above in Morales' normalization), state that the literature-optimal choice is an optimized 8th-order formula. That choice is not executable in OpenQEvo; trotter_s2 is a conditional fallback with a much larger step count.",
-    "For near-term, small-T/epsilon dynamics, trotter_s2 remains a reasonable executable choice. Literature prefers 4th order for NISQ-scale runs, which OpenQEvo cannot provide, so any trotter_s2 recommendation should be marked as below the literature optimum when T/epsilon is not small.",
+    "For near-term, small-T/epsilon dynamics, trotter_s2 remains a reasonable executable choice. Literature prefers 4th order for NISQ-scale runs. trotter_s4 provides Suzuki's 4th order, which is not the best 4th-order formula for two-term splittings (BM4M6 is) but is Ostmeyer's best unitary 4th-order scheme when the number of stages grows with system size.",
     "Use eigenvalue error, not single-step spectral-norm error, when the task is phase estimation or long-time evolution."
   ],
   "related_methods": [

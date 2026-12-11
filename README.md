@@ -18,8 +18,8 @@ method interface, registry, framework adapters, and structured context.**
 [![Python](https://img.shields.io/badge/Python-3.10--3.12-306A91)](pyproject.toml)
 [![Maturity](https://img.shields.io/badge/Maturity-Prototype-AE1935)](#project-status)
 
-The current prototype covers exact evolution, first- and second-order product
-formulas, a qDRIFT randomized baseline, and dense reference implementations
+The current prototype covers exact evolution, first-, second- and fourth-order
+product formulas with commutator-bound step estimates, a qDRIFT randomized baseline, and dense reference implementations
 of Krylov, interaction-picture, and annealing evolution. Optional Qiskit,
 PennyLane, and Qrack adapters provide framework integrations. The new dense
 references are experimental research tools, not hardware-scale solvers.
@@ -177,7 +177,7 @@ print("unitary shape:", approx.unitary.shape)
 ```
 
 The registry always lists the native/reference methods (`exact`, `trotter_s1`,
-`trotter_s2`, and `qdrift`). Optional adapter names appear when their
+`trotter_s2`, `trotter_s4`, and `qdrift`). Optional adapter names appear when their
 dependencies are installed. Existing callers can continue passing dense matrix
 terms to `evolve(...)`; see the [scientific contracts](docs/contracts.md) for
 the canonical and structured APIs.

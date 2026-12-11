@@ -1,0 +1,75 @@
+{
+  "method_name": "trotter_s4",
+  "description": "Fourth-order Suzuki fractal product formula: each step is S2(p dt)^2 S2((1-4p) dt) S2(p dt)^2 with p = 1/(4 - 4^(1/3)), five second-order stages, one with a negative time weight.",
+  "source": "openqevo",
+  "applicable_hamiltonians": [
+    "Pauli sum Hamiltonians",
+    "Local Hamiltonians (nearest-neighbor interactions)",
+    "Moderate-to-high precision targets where second order needs too many steps"
+  ],
+  "limitations": [
+    "Five second-order stages per step: about 5x the Pauli exponentials of trotter_s2 per step before compaction",
+    "Suzuki's 4th order is not the most efficient 4th-order formula; optimized compositions (e.g. Blanes-Moan) have smaller error constants for the same cost (see trotter-optimized-high-order-formulas), and are not implemented",
+    "No explicit-constant commutator bound is implemented for order 4; estimate_trotter_steps supports orders 1 and 2 only",
+    "The middle stage runs backward in time (1-4p < 0); harmless for unitary circuits but relevant for any non-unitary use",
+    "Not yet reviewed by the Algorithms Thrust"
+  ],
+  "parameters": {
+    "steps": {
+      "type": "int",
+      "description": "Number of fourth-order steps. Each step contains five second-order stages.",
+      "required": true,
+      "range": {
+        "min": 1
+      }
+    }
+  },
+  "execution": {
+    "implemented": true,
+    "method_name": "trotter_s4",
+    "entrypoint": "openqevo.get(\"trotter_s4\").run(terms, t, **parameters)",
+    "input_representation": [
+      "pauli_hamiltonian_v1",
+      "matrix_terms"
+    ],
+    "input_schema": "openqevo-pauli-hamiltonian/v1",
+    "result_schema": "openqevo-evolution-result/v1",
+    "required_arguments": [
+      "terms",
+      "t",
+      "steps"
+    ],
+    "backend_requirements": [
+      "classical Python runtime",
+      "NumPy/SciPy-compatible matrix operations"
+    ],
+    "returns": "EvolutionResult with a dense unitary, framework-neutral Pauli-evolution operation sequence, or compiled reference circuit plus normalized parameters, logical and compiled costs, and provenance; evolve(...) remains compatible."
+  },
+  "complexity": {
+    "gate_count": "10 * L * n Pauli-term exponentials before compaction; 10 * n * (L - 1) + 1 after merging adjacent identical terms",
+    "circuit_depth": "Backend-, connectivity-, and parallelization-dependent; OpenQEvo reports depth after compilation to its fixed logical reference basis",
+    "error_scaling": "For a fixed bounded term decomposition, global error is O(t^5/n^4); the prefactor depends on fourth-order nested commutators"
+  },
+  "references": [
+    {
+      "title": "General theory of fractal path integrals with applications to many-body theories and statistical physics",
+      "authors": "M. Suzuki",
+      "year": 1991,
+      "doi": "10.1063/1.529425"
+    },
+    {
+      "title": "A Theory of Trotter Error",
+      "authors": "A. M. Childs, Y. Su, M. C. Tran, N. Wiebe, and S. Zhu",
+      "year": 2021,
+      "doi": "10.1103/PhysRevX.11.011020",
+      "url": "https://arxiv.org/abs/1912.08854"
+    },
+    {
+      "title": "Selection and improvement of product formulae for best performance of quantum simulation",
+      "authors": "M. E. S. Morales, P. C. S. Costa, G. Pantaleoni, D. K. Burgarth, Y. R. Sanders, and D. W. Berry",
+      "year": 2025,
+      "url": "https://arxiv.org/abs/2210.15817"
+    }
+  ],
+  "example_path": "examples/trotter_convergence.py"
+}

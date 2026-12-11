@@ -91,7 +91,7 @@ Use `exact` for small classical reference problems, validation, and convergence 
 
 Use `trotter_s1` for shallow baseline circuits, exploratory runs, local or sparse Hamiltonians, and cases where low depth matters more than high precision.
 
-Use `trotter_s2` when the task needs better accuracy than first order and the backend has enough depth budget for the symmetric formula.
+Use `trotter_s2` when the task needs better accuracy than first order and the backend has enough depth budget for the symmetric formula. Use `trotter_s4` when the accuracy target is high or the evolution long enough that fourth order wins at equal Pauli-exponential count. For orders 1 and 2, `openqevo.estimate_trotter_steps` gives a worst-case starting step count from commutator bounds.
 
 For quantum chemistry tasks involving VQE-UCCSD, QPE full-CI, size consistency, or orbital invariance, do not recommend low-order Trotterization without warnings and benchmarking guidance.
 
