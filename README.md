@@ -178,7 +178,7 @@ print("unitary shape:", approx.unitary.shape)
 ```
 
 The registry always lists the native/reference methods (`exact`, `trotter_s1`,
-`trotter_s2`, `trotter_s4`, `trotter_s8`, `trotter_s2_corrected`, and `qdrift`). Optional adapter names appear when their
+`trotter_s2`, `trotter_s4`, `trotter_s8`, `trotter_s8_q30`, `trotter_s2_corrected`, and `qdrift`). Optional adapter names appear when their
 dependencies are installed. Existing callers can continue passing dense matrix
 terms to `evolve(...)`; see the [scientific contracts](docs/contracts.md) for
 the canonical and structured APIs.

@@ -25,7 +25,8 @@ First tagged release of the MPV.
   PennyLane order 4) and `estimate_trotter_steps` / `trotter_error_bound`
   (Childs et al. commutator bounds for orders 1 and 2, and order 4 for
   two internally commuting term groups).
-- `trotter_s8`: Maležič–Ostmeyer 21-stage eighth-order composition.
+- `trotter_s8`: Maležič–Ostmeyer 21-stage eighth-order composition, and
+  `trotter_s8_q30`, their generic 30-cycle scheme for two-group orderings.
 - `trotter_s2_corrected`: second-order formula with the Bagherimehrab et al.
   symplectic corrector for perturbed two-group Hamiltonians.
 - Six further 2022–2026 product-formula papers ingested (optimised 8th

@@ -158,6 +158,10 @@ def test_trotter_convergence_slopes_match_expected_orders():
 
 
 def test_eighth_order_composition_converges_at_order_eight():
+    cycles = openqevo.operations.MALEZIC_OSTMEYER8_Q30_CYCLES
+    assert len(cycles) == 30
+    assert abs(sum(f + r for f, r in cycles) - 1.0) < 1e-14
+
     weights = openqevo.operations.MALEZIC_OSTMEYER8_STAGES
     assert len(weights) == 21
     assert weights == tuple(reversed(weights))
@@ -166,19 +170,21 @@ def test_eighth_order_composition_converges_at_order_eight():
     hamiltonian = openqevo.heisenberg_chain(3)
     exact = openqevo.get("exact").evolve(hamiltonian, t=1.0)
     steps = np.array([1, 2, 4])
-    errors = [
-        np.linalg.norm(
-            openqevo.get("trotter_s8").evolve(hamiltonian, t=1.0, steps=int(r)) - exact,
-            ord=2,
-        )
-        for r in steps
-    ]
-    slope = np.polyfit(np.log(steps), np.log(errors), 1)[0]
-    assert -8.5 < slope < -7.5
+    for name in ("trotter_s8", "trotter_s8_q30"):
+        errors = [
+            np.linalg.norm(
+                openqevo.get(name).evolve(hamiltonian, t=1.0, steps=int(r)) - exact,
+                ord=2,
+            )
+            for r in steps
+        ]
+        slope = np.polyfit(np.log(steps), np.log(errors), 1)[0]
+        assert -8.5 < slope < -7.5, name
 
 
 @pytest.mark.parametrize(
-    ("method_name", "stages"), [("trotter_s4", 5), ("trotter_s8", 21)]
+    ("method_name", "stages"),
+    [("trotter_s4", 5), ("trotter_s8", 21), ("trotter_s8_q30", 30)],
 )
 def test_composition_operation_output_matches_dense_path(method_name, stages):
     hamiltonian = openqevo.heisenberg_chain(3)

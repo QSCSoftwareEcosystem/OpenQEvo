@@ -355,6 +355,48 @@ MALEZIC_OSTMEYER8_STAGES = tuple(
 )
 COMPOSITION_STAGES = {2: (1.0,), 4: SUZUKI4_STAGES, 8: MALEZIC_OSTMEYER8_STAGES}
 
+# Maležič & Ostmeyer's generic 30-cycle eighth-order scheme, Table IV
+# (tab:scheme_q30) of arXiv:2611.27896v1. Not a composition: cycle j is a forward
+# sweep at c_j dt then a reversed sweep at d_j dt, with d_j = c_{31-j}.
+_MO8_Q30_C = (
+    0.026395999625833815,
+    -0.23368437975842105,
+    -0.34705147076356707,
+    -0.27449310945515354,
+    0.061094592879806627,
+    0.08045281377441127,
+    -0.06356881142069923,
+    0.07902670077056428,
+    0.05925856965371909,
+    0.10102877833086324,
+    -0.16472420248229291,
+    -0.15355450390589895,
+    0.1074858505569233,
+    -0.1328670871737798,
+    -0.07476098157092292,
+    0.15360983412329224,
+    0.024200829485005276,
+    -0.15577166139729443,
+    0.08989700156439544,
+    0.18530949236760524,
+    0.09320066610465938,
+    0.0923334751956375,
+    0.05072439654621247,
+    0.057234606768893276,
+    -0.11475317241414112,
+    0.03362000528279792,
+    0.21767280041177003,
+    0.34459986864658837,
+    0.28694967587741144,
+    0.0711334223757796,
+)
+MALEZIC_OSTMEYER8_Q30_CYCLES = tuple(zip(_MO8_Q30_C, reversed(_MO8_Q30_C)))
+
+
+def composition_cycles(order: int) -> tuple[tuple[float, float], ...]:
+    """(forward, reverse) sweep fractions of dt for a composition of order 2, 4, 8."""
+    return tuple((w / 2.0, w / 2.0) for w in COMPOSITION_STAGES[order])
+
 
 def trotter_operation_sequence(
     hamiltonian: PauliHamiltonian,
@@ -362,11 +404,13 @@ def trotter_operation_sequence(
     *,
     steps: int,
     order: int,
+    cycles: Sequence[tuple[float, float]] | None = None,
 ) -> OperationSequence:
     """Build the exact ordered Pauli rotations for order 1, 2, 4, or 8 formulas.
 
-    Orders 4 and 8 compose second-order stages with the weights in
-    ``COMPOSITION_STAGES``.
+    Each step is a list of cycles: a forward sweep over the terms at ``f * dt``
+    then a reversed sweep at ``r * dt``. By default orders 2, 4 and 8 use the
+    compositions in ``COMPOSITION_STAGES``; ``cycles`` overrides them.
     """
     if not isinstance(hamiltonian, PauliHamiltonian):
         raise TypeError("Operation output requires a canonical PauliHamiltonian.")
@@ -374,23 +418,23 @@ def trotter_operation_sequence(
         raise TypeError("'steps' must be an integer.")
     if steps < 1:
         raise ValueError("'steps' must be at least 1.")
-    if order != 1 and order not in COMPOSITION_STAGES:
+    if order != 1 and cycles is None and order not in COMPOSITION_STAGES:
         raise ValueError(
             "Native operation output supports Trotter order 1, 2, 4, or 8."
         )
 
     dt = float(t) / int(steps)
     indices = range(len(hamiltonian.terms))
-    stages = COMPOSITION_STAGES.get(order, ())
+    if cycles is None and order != 1:
+        cycles = composition_cycles(order)
     schedule: list[tuple[int, float]] = []
     for _ in range(int(steps)):
         if order == 1:
             schedule.extend((index, dt) for index in indices)
             continue
-        for weight in stages:
-            half = weight * dt / 2.0
-            schedule.extend((index, half) for index in indices)
-            schedule.extend((index, half) for index in reversed(indices))
+        for forward, reverse in cycles:
+            schedule.extend((index, forward * dt) for index in indices)
+            schedule.extend((index, reverse * dt) for index in reversed(indices))
 
     operations = tuple(
         _operation_from_term(hamiltonian, term_index, operation_time)

@@ -195,7 +195,8 @@
       "avoid": [
         "Moderate precision (around 1e-4 or above), where trotter_s4 costs about the same and trotter_s2 may suffice",
         "Noisy hardware with two-qubit error around 1e-3, where second order was best in noisy simulation even with zero-noise extrapolation",
-        "Assuming the preprint's efficiency ranking transfers to every Hamiltonian and term ordering; validate against exact on a small instance"
+        "Assuming the preprint's efficiency ranking transfers to every Hamiltonian and term ordering; validate against exact on a small instance",
+        "Using trotter_s8 when the terms form two internally commuting groups (e.g. transverse-field Ising); trotter_s8_q30 was about 3x more accurate at equal cost there, while trotter_s8 wins for many non-commuting terms (e.g. Heisenberg)"
       ],
       "rationale": [
         "At high precision an optimized 8th-order composition needs far fewer exponentials than 2nd or 4th order; Maležič and Ostmeyer's q = 21 scheme does best when many terms are applied one by one, as in OpenQEvo's Pauli-term ordering."
