@@ -60,7 +60,8 @@ corrected formulas extend this to higher order
 dominant part outside reach similar per-step orders at a higher per-step cost
 (`trotter-norm-aware-partial-strang`,
 `trotter-norm-aware-lambda-second-order`). OpenQEvo executes the second-order
-corrector as `trotter_s2_corrected`; the other formulas are user-built from
+corrector as `trotter_s2_corrected` and the fourth-order one (Proposition 2)
+as `trotter_s4_corrected`; the other formulas are user-built from
 Pauli rotations. This is
 the product-formula alternative to the `interaction_picture` reference on the
 same H0/V split.

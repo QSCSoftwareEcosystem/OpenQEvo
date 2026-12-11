@@ -269,3 +269,37 @@ def test_corrected_formula_rejects_invalid_partitions():
         )
     with pytest.raises(TypeError, match="PauliHamiltonian"):
         method.evolve([SIGMA_X, SIGMA_Z], t=1.0, steps=2)
+
+
+def test_fourth_order_corrector_matches_exact_formula_and_gains():
+    from scipy.linalg import expm
+
+    from openqevo.operations import CPF4_CORRECTOR_CONSTANT, SUZUKI4_STAGES
+
+    hamiltonian = _perturbed_ising(0.01)
+    reference = [
+        i for i, term in enumerate(hamiltonian.terms) if "X" not in term.pauli_word
+    ]
+    a = sum(hamiltonian.terms[i].to_matrix() for i in reference)
+    v = hamiltonian.to_matrix() - a
+    dt = 2.0 / 10
+
+    def s2(h):
+        return expm(-1j * a * h / 2) @ expm(-1j * v * h) @ expm(-1j * a * h / 2)
+
+    step = np.eye(a.shape[0], dtype=complex)
+    for weight in SUZUKI4_STAGES:
+        step = s2(weight * dt) @ step
+    nested = a @ v - v @ a
+    for _ in range(2):
+        nested = a @ nested - nested @ a
+    c = CPF4_CORRECTOR_CONSTANT * dt**4 * nested
+    expected = expm(c) @ np.linalg.matrix_power(step, 10) @ expm(-c)
+
+    corrected = openqevo.get("trotter_s4_corrected").evolve(
+        hamiltonian, t=2.0, steps=10
+    )
+    np.testing.assert_allclose(corrected, expected, atol=1e-9)
+    exact = openqevo.get("exact").evolve(hamiltonian, t=2.0)
+    plain = openqevo.get("trotter_s4").evolve(hamiltonian, t=2.0, steps=10)
+    assert np.linalg.norm(corrected - exact, 2) < np.linalg.norm(plain - exact, 2) / 20

@@ -347,6 +347,7 @@ class TrotterSecondOrderCorrected(EvolutionMethod):
         "(Bagherimehrab et al., arXiv:2409.08265)"
     )
     source = "openqevo"
+    order = 2
 
     def evolve(
         self,
@@ -409,15 +410,27 @@ class TrotterSecondOrderCorrected(EvolutionMethod):
             },
         )
 
-    @staticmethod
-    def _sequence(terms: HamiltonianInput, t: float, params: dict[str, Any]) -> Any:
+    def _sequence(
+        self, terms: HamiltonianInput, t: float, params: dict[str, Any]
+    ) -> Any:
         if not isinstance(terms, PauliHamiltonian):
-            raise TypeError("trotter_s2_corrected requires a PauliHamiltonian.")
+            raise TypeError(f"{self.name} requires a PauliHamiltonian.")
         steps = _step_count(params)
         reference = _reference_indices(terms, params, len(terms.terms))
         return corrected_trotter_operation_sequence(
-            terms, t, steps=steps, reference_indices=reference
+            terms, t, steps=steps, reference_indices=reference, order=self.order
         )
+
+
+@register("trotter_s4_corrected")
+class TrotterFourthOrderCorrected(TrotterSecondOrderCorrected):
+    """Suzuki fourth-order formula with a once-per-run symplectic corrector."""
+
+    description = (
+        "e^C [S4(dt)]^n e^-C for H = A + V, C = c dt^4 [A,[A,[A, V]]] "
+        "(Bagherimehrab et al., arXiv:2409.08265, Proposition 2)"
+    )
+    order = 4
 
 
 @register("exact")

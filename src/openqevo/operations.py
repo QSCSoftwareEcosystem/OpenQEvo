@@ -453,21 +453,35 @@ def trotter_operation_sequence(
     )
 
 
+# Bagherimehrab et al. Proposition 2 (prop:CPF4), Eq. (constants).
+_S = 1.0 / (4.0 - 4.0 ** (1.0 / 3.0))
+CPF4_CORRECTOR_CONSTANT = (
+    7.0 / 5760.0 * (4.0 * _S**5 + (1.0 - 4.0 * _S) ** 5)
+    + (_S * (1.0 - 2.0 * _S) * (1.0 - 3.0 * _S) * (1.0 - 4.0 * _S) * (1.0 - 5.0 * _S))
+    / 72.0
+)
+
+
 def corrected_trotter_operation_sequence(
     hamiltonian: PauliHamiltonian,
     t: float,
     *,
     steps: int,
     reference_indices: Sequence[int],
+    order: int = 2,
 ) -> OperationSequence:
-    """Second-order formula with a symplectic corrector for H = A + V.
+    """Second- or fourth-order formula with a symplectic corrector, H = A + V.
 
-    ``U = e^C S2(dt)^steps e^-C`` with ``C = (dt^2/24)[A, V]`` and the
-    reference terms A outermost (Bagherimehrab et al., arXiv:2409.08265,
-    Sec. 3.2). Each group must commute internally. ``e^C`` is applied as one
-    product of Pauli rotations of the expansion of ``[A, V]``; its splitting
-    error is second order in C and is paid once per run.
+    ``U = e^C S(dt)^steps e^-C`` with the reference terms A outermost
+    (Bagherimehrab et al., arXiv:2409.08265): for order 2 ``S = S2`` and
+    ``C = (dt^2/24)[A, V]`` (Sec. 3.2); for order 4 ``S`` is Suzuki's S4 and
+    ``C = c dt^4 [A,[A,[A, V]]]`` (Proposition 2, ``CPF4_CORRECTOR_CONSTANT``).
+    Each group must commute internally. ``e^C`` is applied as one product of
+    Pauli rotations of the corrector's Pauli expansion; its splitting error is
+    second order in C and is paid once per run.
     """
+    if order not in {2, 4}:
+        raise ValueError("Corrected formulas support order 2 or 4.")
     if not isinstance(hamiltonian, PauliHamiltonian):
         raise TypeError("Operation output requires a canonical PauliHamiltonian.")
     if isinstance(steps, bool) or not isinstance(steps, Integral) or steps < 1:
@@ -490,11 +504,12 @@ def corrected_trotter_operation_sequence(
             )
 
     dt = float(t) / int(steps)
-    half = dt / 2.0
+    ordered = reference + perturbation
     schedule: list[tuple[int, float]] = []
     for _ in range(int(steps)):
-        schedule.extend((index, half) for index in reference + perturbation)
-        schedule.extend((index, half) for index in reversed(reference + perturbation))
+        for forward, reverse in composition_cycles(order):
+            schedule.extend((index, forward * dt) for index in ordered)
+            schedule.extend((index, reverse * dt) for index in reversed(ordered))
     s2_operations = [
         _operation_from_term(hamiltonian, index, time) for index, time in schedule
     ]
@@ -502,11 +517,16 @@ def corrected_trotter_operation_sequence(
     def group_sum(group: tuple[int, ...]) -> dict[str, complex]:
         return {words[i]: complex(hamiltonian.terms[i].coefficient) for i in group}
 
-    # [A, V] = iK with K Hermitian, so e^C = exp(-i (-dt^2/24) K).
-    commutator = _pauli_commutator(group_sum(reference), group_sum(perturbation))
+    # The nested commutator is iK with K Hermitian, so e^C = exp(-i (-scale) K).
+    a_terms = group_sum(reference)
+    commutator = _pauli_commutator(a_terms, group_sum(perturbation))
+    if order == 2:
+        corrector_time = dt * dt / 24.0
+    else:
+        commutator = _pauli_commutator(a_terms, _pauli_commutator(a_terms, commutator))
+        corrector_time = CPF4_CORRECTOR_CONSTANT * dt**4
     corrector = [(word, value.imag) for word, value in commutator.items()]
     corrector = [(word, k) for word, k in corrector if abs(k) > 1e-14]
-    corrector_time = dt * dt / 24.0
     qubit_order = hamiltonian.terms[0].qubit_order or ()
     corrector_operations = [
         PauliEvolutionOperation(
@@ -533,7 +553,7 @@ def corrected_trotter_operation_sequence(
         operations=tuple(inverse + s2_operations + corrector_operations),
         metadata={
             "method_family": "corrected-trotter-suzuki",
-            "order": 2,
+            "order": order,
             "steps": int(steps),
             "evolution_time": float(t),
             "hamiltonian_sha256": hamiltonian.sha256,

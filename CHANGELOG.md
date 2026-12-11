@@ -28,7 +28,8 @@ First tagged release of the MPV.
 - `trotter_s8`: Maležič–Ostmeyer 21-stage eighth-order composition, and
   `trotter_s8_q30`, their generic 30-cycle scheme for two-group orderings.
 - `trotter_s2_corrected`: second-order formula with the Bagherimehrab et al.
-  symplectic corrector for perturbed two-group Hamiltonians.
+  symplectic corrector for perturbed two-group Hamiltonians, and
+  `trotter_s4_corrected` (their Proposition 2 fourth-order corrector).
 - Six further 2022–2026 product-formula papers ingested (optimised 8th
   order, noisy order threshold, corrected and norm-aware formulas,
   randomized multi-product formulas) with 10 key points.
