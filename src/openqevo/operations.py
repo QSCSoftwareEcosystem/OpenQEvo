@@ -323,6 +323,18 @@ class OperationSequence:
         }
 
 
+# Suzuki's fourth-order formula S4(dt) = S2(p dt)^2 S2((1 - 4p) dt) S2(p dt)^2,
+# p = 1/(4 - 4^(1/3)) (Childs et al., arXiv:1912.08854, Sec. 2.3).
+_SUZUKI4_P = 1.0 / (4.0 - 4.0 ** (1.0 / 3.0))
+SUZUKI4_STAGES = (
+    _SUZUKI4_P,
+    _SUZUKI4_P,
+    1.0 - 4.0 * _SUZUKI4_P,
+    _SUZUKI4_P,
+    _SUZUKI4_P,
+)
+
+
 def trotter_operation_sequence(
     hamiltonian: PauliHamiltonian,
     t: float,
@@ -330,27 +342,32 @@ def trotter_operation_sequence(
     steps: int,
     order: int,
 ) -> OperationSequence:
-    """Build the exact ordered Pauli rotations for first/second-order formulas."""
+    """Build the exact ordered Pauli rotations for order 1, 2, or 4 formulas.
+
+    Order 4 is Suzuki's fractal formula, five second-order stages with weights
+    ``SUZUKI4_STAGES``.
+    """
     if not isinstance(hamiltonian, PauliHamiltonian):
         raise TypeError("Operation output requires a canonical PauliHamiltonian.")
     if isinstance(steps, bool) or not isinstance(steps, Integral):
         raise TypeError("'steps' must be an integer.")
     if steps < 1:
         raise ValueError("'steps' must be at least 1.")
-    if order not in {1, 2}:
-        raise ValueError("Native operation output supports Trotter order 1 or 2.")
+    if order not in {1, 2, 4}:
+        raise ValueError("Native operation output supports Trotter order 1, 2, or 4.")
 
     dt = float(t) / int(steps)
+    indices = range(len(hamiltonian.terms))
+    stages = SUZUKI4_STAGES if order == 4 else (1.0,)
     schedule: list[tuple[int, float]] = []
     for _ in range(int(steps)):
         if order == 1:
-            schedule.extend((index, dt) for index in range(len(hamiltonian.terms)))
-        else:
-            half = dt / 2.0
-            schedule.extend((index, half) for index in range(len(hamiltonian.terms)))
-            schedule.extend(
-                (index, half) for index in reversed(range(len(hamiltonian.terms)))
-            )
+            schedule.extend((index, dt) for index in indices)
+            continue
+        for weight in stages:
+            half = weight * dt / 2.0
+            schedule.extend((index, half) for index in indices)
+            schedule.extend((index, half) for index in reversed(indices))
 
     operations = tuple(
         _operation_from_term(hamiltonian, term_index, operation_time)

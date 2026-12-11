@@ -120,7 +120,7 @@ def test_trotter_formulas_are_exact_for_commuting_terms():
     )
     exact = openqevo.get("exact").evolve(hamiltonian, t=1.3)
 
-    for method_name in ("trotter_s1", "trotter_s2"):
+    for method_name in ("trotter_s1", "trotter_s2", "trotter_s4"):
         approximation = openqevo.get(method_name).evolve(hamiltonian, t=1.3, steps=3)
         np.testing.assert_allclose(approximation, exact, atol=1e-12)
 
@@ -137,7 +137,7 @@ def test_trotter_convergence_slopes_match_expected_orders():
     steps = np.array([8, 16, 32, 64, 128])
 
     slopes = {}
-    for method_name in ("trotter_s1", "trotter_s2"):
+    for method_name in ("trotter_s1", "trotter_s2", "trotter_s4"):
         errors = np.array(
             [
                 np.linalg.norm(
@@ -154,3 +154,18 @@ def test_trotter_convergence_slopes_match_expected_orders():
 
     assert -1.1 < slopes["trotter_s1"] < -0.9
     assert -2.1 < slopes["trotter_s2"] < -1.9
+    assert -4.1 < slopes["trotter_s4"] < -3.9
+
+
+def test_fourth_order_operation_output_matches_dense_path():
+    hamiltonian = openqevo.heisenberg_chain(3)
+    method = openqevo.get("trotter_s4")
+    dense = method.run(hamiltonian, t=0.6, steps=2)
+    operations = method.run(hamiltonian, t=0.6, steps=2, representation="operations")
+    terms = len(hamiltonian.terms)
+
+    np.testing.assert_allclose(
+        operations.output.to_unitary(), dense.unitary, atol=1e-12
+    )
+    assert operations.costs.formula_level_pauli_operations == 10 * 2 * terms
+    assert operations.costs.adjacent_merged_pauli_operations == 10 * 2 * (terms - 1) + 1

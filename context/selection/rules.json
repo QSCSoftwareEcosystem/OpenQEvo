@@ -57,7 +57,7 @@
         "method": "trotter_s1",
         "confidence": "medium",
         "parameters": {
-          "steps": "start with a convergence sweep"
+          "steps": "start from openqevo.estimate_trotter_steps(terms, t, epsilon=target, order=1), a worst-case upper estimate, then sweep downward until the task's error converges"
         }
       },
       "avoid": [
@@ -89,13 +89,13 @@
         "method": "trotter_s2",
         "confidence": "medium",
         "parameters": {
-          "steps": "sweep until the task's error (observable, state, or unitary) converges; state which error the step count controls"
+          "steps": "start from openqevo.estimate_trotter_steps(terms, t, epsilon=target, order=2), a worst-case upper estimate, then sweep downward until the task's error (observable, state, or unitary) converges; state which error the step count controls"
         }
       },
       "avoid": [
         "Assuming second order is enough for strongly non-commuting dense Hamiltonians",
         "Transferring a step count validated on random or typical inputs to a structured input (ground state, |0...0>) without a direct check",
-        "Large simulation-time-to-error ratios (fault-tolerant chemistry); optimized high-order formulas are the literature optimum there but not executable in OpenQEvo, so trotter_s2 is a fallback",
+        "Large simulation-time-to-error ratios (fault-tolerant chemistry); optimized 6th- and 8th-order formulas are the literature optimum there but not executable in OpenQEvo, so trotter_s4 or trotter_s2 is a fallback",
         "Equating higher-order Trotter with fractal Suzuki recursions in cost comparisons"
       ],
       "rationale": [
@@ -110,6 +110,35 @@
         "trotter-order-threshold-t-over-epsilon",
         "trotter-optimized-high-order-formulas",
         "trotter-multiproduct-classical-combination"
+      ]
+    },
+    {
+      "id": "high-accuracy-use-fourth-order",
+      "when": [
+        "Hamiltonian is a PauliHamiltonian or decomposable into terms",
+        "accuracy target is high or simulation time is long",
+        "depth budget is relaxed or fault-tolerant",
+        "second-order step count from estimate_trotter_steps or a sweep is too large"
+      ],
+      "recommendation": {
+        "method": "trotter_s4",
+        "confidence": "medium",
+        "parameters": {
+          "steps": "sweep from a small count until the task's error converges; each step costs about five trotter_s2 steps, so compare at equal Pauli-exponential count, not equal steps"
+        }
+      },
+      "avoid": [
+        "Shallow NISQ circuits at low accuracy, where the fivefold per-step cost dominates; compare against trotter_s2 at equal exponential count",
+        "Presenting Suzuki's 4th order as the optimal 4th-order formula; for two-term splittings optimized formulas (BM4M6) have smaller error constants and are not executable in OpenQEvo",
+        "Very large T/epsilon (fault-tolerant chemistry), where optimized 6th or 8th order is the literature optimum and not executable"
+      ],
+      "rationale": [
+        "At equal exponential count a 4th-order formula beats 2nd order once T/epsilon is moderately large, and Ostmeyer finds Suzuki's 4th order the best unitary 4th-order scheme when the number of stages grows with system size."
+      ],
+      "key_points": [
+        "trotter-order-threshold-t-over-epsilon",
+        "trotter-optimized-high-order-formulas",
+        "trotter-error-commutator-scaling"
       ]
     },
     {

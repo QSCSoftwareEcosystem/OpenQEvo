@@ -33,6 +33,102 @@ def commutator_graph_density(hamiltonian: PauliHamiltonian) -> float:
     return float(edges / len(pairs))
 
 
+def trotter_error_bound(
+    hamiltonian: PauliHamiltonian, t: float, *, steps: int, order: int
+) -> float:
+    """Upper bound on the spectral-norm error of trotter_s1 or trotter_s2.
+
+    Propositions 15 and 16 of Childs et al. (arXiv:1912.08854) for OpenQEvo's
+    term order, times ``steps`` steps of length ``t/steps``. Each nested
+    commutator norm is bounded by the coefficient 1-norm of its Pauli expansion,
+    so the result stays an upper bound.
+    """
+    if steps < 1:
+        raise ValueError("'steps' must be at least 1.")
+    return (
+        _commutator_prefactor(hamiltonian, order)
+        * abs(t) ** (order + 1)
+        / (steps**order)
+    )
+
+
+def estimate_trotter_steps(
+    hamiltonian: PauliHamiltonian, t: float, *, epsilon: float, order: int
+) -> int:
+    """Smallest step count whose ``trotter_error_bound`` is at most ``epsilon``.
+
+    The bound is worst case over input states; typical-state error is often
+    much smaller, so treat the count as an upper estimate.
+    """
+    if epsilon <= 0:
+        raise ValueError("'epsilon' must be positive.")
+    prefactor = _commutator_prefactor(hamiltonian, order) * abs(t) ** (order + 1)
+    return max(1, math.ceil((prefactor / epsilon) ** (1.0 / order) - 1e-12))
+
+
+def _commutator_prefactor(hamiltonian: PauliHamiltonian, order: int) -> float:
+    if order not in {1, 2}:
+        raise ValueError("Explicit commutator bounds are available for order 1 or 2.")
+    terms = [{term.pauli_word: complex(term.coefficient)} for term in hamiltonian.terms]
+    total = 0.0
+    later: dict[str, complex] = {}
+    for term in reversed(terms):  # 'later' holds the sum of terms applied after it
+        if later:
+            inner = _pauli_commutator(later, term)
+            if order == 1:
+                total += _one_norm(inner) / 2.0
+            else:
+                total += _one_norm(_pauli_commutator(later, inner)) / 12.0
+                total += _one_norm(_pauli_commutator(term, inner)) / 24.0
+        for word, value in term.items():
+            later[word] = later.get(word, 0.0) + value
+    return total
+
+
+def _pauli_commutator(
+    left: dict[str, complex], right: dict[str, complex]
+) -> dict[str, complex]:
+    result: dict[str, complex] = {}
+    for left_word, left_value in left.items():
+        for right_word, right_value in right.items():
+            if pauli_words_commute(left_word, right_word):
+                continue
+            phase, word = _pauli_product(left_word, right_word)
+            result[word] = (
+                result.get(word, 0.0) + 2.0 * phase * left_value * right_value
+            )
+    return result
+
+
+_PAULI_PRODUCTS = {
+    ("X", "Y"): (1j, "Z"),
+    ("Y", "Z"): (1j, "X"),
+    ("Z", "X"): (1j, "Y"),
+    ("Y", "X"): (-1j, "Z"),
+    ("Z", "Y"): (-1j, "X"),
+    ("X", "Z"): (-1j, "Y"),
+}
+
+
+def _pauli_product(left: str, right: str) -> tuple[complex, str]:
+    phase: complex = 1.0
+    labels = []
+    for a, b in zip(left, right):
+        if a == "I" or b == "I":
+            labels.append(b if a == "I" else a)
+        elif a == b:
+            labels.append("I")
+        else:
+            factor, label = _PAULI_PRODUCTS[(a, b)]
+            phase *= factor
+            labels.append(label)
+    return phase, "".join(labels)
+
+
+def _one_norm(values: dict[str, complex]) -> float:
+    return float(sum(abs(value) for value in values.values()))
+
+
 def controlled_pauli_hamiltonian(
     *,
     n_qubits: int,

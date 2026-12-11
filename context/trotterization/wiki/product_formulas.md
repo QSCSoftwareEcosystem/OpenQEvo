@@ -12,11 +12,14 @@ For a Hamiltonian split into terms, first-order Trotterization gives the shallow
 
 ## Practical implication
 
-Use first-order formulas for shallow baselines or exploratory runs. Use second-order formulas when first-order error is too large and the depth budget allows more gates per step.
+Use first-order formulas for shallow baselines or exploratory runs. Use second-order formulas when first-order error is too large and the depth budget allows more gates per step. For both, `openqevo.estimate_trotter_steps` turns the Childs et al. commutator bounds into a worst-case starting step count (`trotter-low-order-commutator-bounds`).
 
 ## Beyond second order
 
-OpenQEvo executes only first- and second-order formulas. In the literature,
+OpenQEvo executes first, second and fourth order; `trotter_s4` is Suzuki's
+fractal fourth-order formula, five `trotter_s2` stages per step. That is
+Ostmeyer's best unitary fourth-order scheme when the number of stages grows
+with system size, but for two-term splittings, and beyond fourth order,
 higher order should not mean fractal Suzuki recursions: optimized
 fourth- to eighth-order formulas reach the same order with far fewer stages
 and lower error (`trotter-optimized-high-order-formulas`), and the best order

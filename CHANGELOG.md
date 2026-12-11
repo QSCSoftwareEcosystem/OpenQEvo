@@ -21,6 +21,9 @@ First tagged release of the MPV.
 - Trotterization context extended with 12 state-of-the-art papers (error
   theory, typical-case error, improved and multi-product formulas, step-size
   extrapolation), 14 key points, and updated selection rules.
+- `trotter_s4` (Suzuki fourth order, cross-checked against Qiskit and
+  PennyLane order 4) and `estimate_trotter_steps` / `trotter_error_bound`
+  (Childs et al. commutator bounds for orders 1 and 2).
 - `scripts/ingest_paper.py` and `context/INGESTING.md`: ingest arXiv papers
   with committed metadata only; full text stays local.
 - BSD-3-Clause license and `CITATION.cff`.
