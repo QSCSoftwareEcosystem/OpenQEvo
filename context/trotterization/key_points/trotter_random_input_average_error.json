@@ -1,0 +1,55 @@
+{
+  "id": "trotter-random-input-average-error",
+  "concept": "Average Trotter error over random (1-design) input states is set by Frobenius-norm commutators, not operator-norm commutators",
+  "summary": "Zhao et al. define the average error R(U,U_0) = E_E[D(U|psi>, U_0|psi>)] over an input ensemble E and prove (Theorem 1) that for a 1-design ensemble on n qubits (d = 2^n), R(U,U_0) <= [E_psi S(psi)]^{1/2} = ||M||_F / sqrt(d), where M is the multiplicative error U = U_0(I + M); for a 2-design input ensemble Var(S(psi)) <= 4||M||_F^2/(d(d+1)). For PF_p with r segments (Theorem 2), R = O(T_p t^{p+1}/r^p) with T_p := sum_{l_1..l_{p+1}} (1/sqrt(d)) ||[H_{l_1},[H_{l_2},...,[H_{l_p},H_{l_{p+1}}]]]||_F, so r = O(T_p^{1/p} t^{1+1/p} eps^{-1/p}) segments suffice for average error at most eps; the same bounds hold in trace norm. The worst-case analogue replaces T_p by alpha_comm,p (operator norms), and T_p <= alpha_comm,p. Explicit prefactors (Theorem 3, triangle bound): R(U_1^r(t/r),U_0(t)) <= (t^2/r) T'_1 and R(U_2^r(t/r),U_0(t)) <= (t^3/r^2) T'_2, with T'_1 := (1/(2 sqrt(d))) sum_{l_1=1}^{L-1} ||[H_{l_1}, sum_{l_2=l_1+1}^{L} H_{l_2}]||_F and T'_2 := (1/(12 sqrt(d))) sum_{l_1} ||[sum_{l_2>l_1} H_{l_2},[sum_{l_2>l_1} H_{l_2}, H_{l_1}]]||_F + (1/(24 sqrt(d))) sum_{l_1} ||[H_{l_1},[H_{l_1}, sum_{l_2>l_1} H_{l_2}]]||_F. For n-qubit nearest-neighbor Hamiltonians alpha_comm,p = O(n) while T_p = O(sqrt(n)), reducing gate complexity from O(n^2 t^2) to O(n^1.5 t^2) for PF1 (triangle bound) and from O(n^1.5 t^1.5) to O(n^1.25 t^1.5) for PF2. For k-local Hamiltonians with ||H_{l_1..l_k}|| <= 1 (Table I): PF1 worst case O((t^2/r) n^{2k-1}) vs average O((t^2/r) n^{(3k-1)/2}); PF2 worst case O((t^3/r^2) n^{3k-2}) vs average O((t^3/r^2) n^{(5k-3)/2}). Numerically (1D Heisenberg chain with random fields h_j in [-1,1], t = n, eps = 1e-3, 20 Haar-random inputs) the PF2 triangle bound is loose by a factor 2.44 at n = 14; for PF1, uniformly random computational-basis and locally random product inputs perform similarly to Haar-random inputs, and the standard deviation of the per-state error shrinks as O(d^{-0.5}).",
+  "applies_to": [
+    "state-level error averaged over random input states drawn from a 1-design (Haar-random, locally random product states, uniformly random computational-basis states)",
+    "PF1, PF2, and higher-order Suzuki product formulas with r repeated segments",
+    "nearest-neighbor lattice, k-local, and power-law interacting Hamiltonians",
+    "OTOC and trace-estimation protocols whose input is (partly) maximally mixed, via the subsystem bound R^Pi(U,U_0) <= ||M Pi||_F / sqrt(d_1)"
+  ],
+  "limitations": [
+    "The bound is an average over a random ensemble; it does not bound the error for one specific fixed input. OpenQEvo's publication study (src/openqevo/study.py) uses the single fixed state |0...0>, which is one member of the computational-basis 1-design, not a random draw from it.",
+    "Theorem 2 is an asymptotic O(.) bound without explicit constants; explicit prefactors are given only for PF1 and PF2 (Theorem 3).",
+    "Theorem 1 computes the root-mean-square l2 error exactly and bounds the mean l2 error by it (Cauchy-Schwarz); it gives no quantile bound beyond the 2-design variance plus Chebyshev. Error in a fixed observable is not addressed; the appendix 'Average measurement error' (Theorem th:RMupp) treats only random projective measurements on 2-design inputs.",
+    "The average-case gain is largest when the operator-norm commutators are dominated by a few extremal eigenvalues; for nearest-neighbor chains it is a sqrt(n) factor, not a change in the t or r dependence."
+  ],
+  "implications": [
+    "For trotter_s1 and trotter_s2, a step count chosen from an operator-norm commutator bound (alpha_comm,p) is conservative for random or generic inputs; T_p or T'_1/T'_2 can be evaluated with dense matrices on small systems to obtain the average-case step count instead.",
+    "When OpenQEvo reports an operator-norm error (phase_aligned_operator_error) as the convergence criterion, that is a worst-case-over-inputs quantity; a state-level criterion averaged over random computational-basis or product inputs is the matching empirical counterpart of this theory and will in general need fewer steps.",
+    "Do not transfer an average-case step count to a structured input (ground state, Gibbs state, a specific product state) without checking that input directly against exact evolution.",
+    "The bundled example examples/trotter_convergence.py uses np.linalg.norm on the unitary difference, which is the unnormalized Frobenius norm ||U - U_0||_F; dividing by sqrt(d) gives the root-mean-square state error over 1-design inputs of this theory (Theorem 1 applied to U - U_0 = U_0 M), not the worst-case operator-norm error."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2111.04773/source.json",
+      "locator": "Sec. 'Worst- and average-case error', Eq. (Eq:definition) and Theorem 1 (label M_Th:l2)",
+      "note": "Defines average error over an input ensemble and proves R(U,U_0) <= ||M||_F/sqrt(d) for 1-design inputs, with the 2-design variance bound."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.04773/source.json",
+      "locator": "Sec. 'Average error in Hamiltonian simulation algorithms', Theorem 2 (label M_Th:general), Eq. (eq:Th2sum), and the following comparison with alpha_comm,p",
+      "note": "PF_p average error O(T_p t^{p+1}/r^p) with Frobenius-norm nested commutators; T_p <= alpha_comm,p; nearest-neighbor alpha_comm,p = O(n) vs T_p = O(sqrt(n))."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.04773/source.json",
+      "locator": "Theorem 3 (Triangle bound, label Th:PF12)",
+      "note": "Explicit PF1 and PF2 average-error prefactors T'_1 and T'_2."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.04773/source.json",
+      "locator": "Sec. 'Applications' (Lattice Hamiltonians and k-local paragraphs), Table I (label Table:klocal), Table II (label Table:power)",
+      "note": "Worst-case vs average gate complexity for nearest-neighbor (PF1 O(n^2 t^2) -> O(n^1.5 t^2); PF2 O(n^1.5 t^1.5) -> O(n^1.25 t^1.5)), k-local, and power-law Hamiltonians."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.04773/source.json",
+      "locator": "Sec. 'Numerical results', Eq. (Eq:averagetrotter), Fig. 1 caption (label Fig:PF12); Appendix 'Other empirical results' (label sec:numerical_empirical), paragraphs 'Other 1-design inputs' and 'Statistical fluctuations'",
+      "note": "Empirical average Trotter number vs bounds (PF2 triangle bound loose by 2.44 at n = 14); computational-basis and locally random inputs behave like Haar-random inputs; per-state spread O(d^{-0.5})."
+    }
+  ]
+}

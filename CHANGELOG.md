@@ -18,4 +18,9 @@ First tagged release of the MPV.
   key points and wiki pages extracted from their raw papers; Krylov and
   annealing selection rules; qDRIFT rule regimes; stale annealing and
   interaction-picture status corrected. QITE removed as out of scope.
+- Trotterization context extended with 12 state-of-the-art papers (error
+  theory, typical-case error, improved and multi-product formulas, step-size
+  extrapolation), 14 key points, and updated selection rules.
+- `scripts/ingest_paper.py` and `context/INGESTING.md`: ingest arXiv papers
+  with committed metadata only; full text stays local.
 - BSD-3-Clause license and `CITATION.cff`.

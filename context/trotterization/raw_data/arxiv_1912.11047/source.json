@@ -1,0 +1,18 @@
+{
+  "arxiv_id": "1912.11047v1",
+  "title": "Destructive Error Interference in Product-Formula Lattice Simulation",
+  "authors": [
+    "Minh C. Tran",
+    "Su-Kuan Chu",
+    "Yuan Su",
+    "Andrew M. Childs",
+    "Alexey V. Gorshkov"
+  ],
+  "published": "2019-12-23T19:00:00Z",
+  "doi": "10.1103/PhysRevLett.124.220502",
+  "journal_ref": "Phys. Rev. Lett. 124, 220502 (2020)",
+  "abs_url": "http://arxiv.org/abs/1912.11047v1",
+  "fulltext": "fulltext.tex",
+  "sha256": "fcc2dcb8e3f6226a0c800339e5390cd2a17b3f01f530ee72f33bffc45c6217ba",
+  "retrieved": "2026-12-10"
+}

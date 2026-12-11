@@ -1,0 +1,54 @@
+{
+  "id": "trotter-multiproduct-classical-combination",
+  "concept": "Multi-product formulas for observables can be run as separate Trotter circuits combined classically, roughly squaring the error suppression at unchanged circuit depth",
+  "summary": "For expectation values, an MPF need not be built as one LCU circuit. Each rho_{k_i}(t) = S(t/k_i)^{k_i} rho_in S(t/k_i)^{-k_i} is run separately on the device, and the estimates x_i are combined as sum_i c_i x_i. For ||O|| <= 1, |Tr(O rho(t)) - sum_i c_i x_i| <= ||mu(t) - rho(t)||_1 + sum_i epsilon_i |c_i|, so the condition number kappa = sum_i |c_i| multiplies sampling error. Theorem 1 covers an order-p base formula with r = p+1 terms and sum_i c_i = 1, sum_i c_i/k_i^q = 0 for q in {p,...,2p-1}. It gives ||mu(t) - rho(t)||_1 <= (sum_i |c_i|/k_i^{2p}) (a_1 t^{2p+2} + a_2 t^{2p+1} + a_3 t^{2p}) for all t >= 0, with a_1 = 8 (alpha_p/(p+1)!)^2 in nested-commutator norms. The base formula alone obeys 2 alpha_p t^{p+1}/((p+1)! k^p) (Lemma 1). Rescaling k_i -> lambda k_i reduces the MPF bound by 1/lambda^{2p}, versus 1/lambda^p for the base formula, without changing c_i or kappa. Thus an O(1)-kappa MPF gives a quadratic error reduction 'without increasing the maximum number of time steps per circuit (and thus without increasing the circuit depth)'; circuit repetitions grow only by a constant factor. Numerics use the Heisenberg chain with random fields h_j in [-1,1] and a Neel initial state. Second order with k = lambda(4,13,17) and c = (0.016088(4), -1.794934(6), 2.778846(1)) gives fitted MPF error 0.06 n^2 t^6 sum_i |c_i|/k_i^4 ~ 7.5e-6 n^2 t^6/lambda^4, versus 0.6 n t^3/k^2 for plain S_2. Fourth order uses k = lambda(2,9,17,23,25). For the n = t = 100, 1e-3 benchmark the second-order MPF needs k_max ~ 40,000 Trotter steps; the fourth-order MPF needs ~1,250 S_4 steps, roughly a six-fold depth reduction since one S_4 step costs five S_2 steps. Minimax MPF chooses time-dependent coefficients from measured overlaps Tr(rho_{k_i} rho_{k_j}) with a penalty epsilon ||x||_2. It stays well-conditioned for any k_i: for k = 2(4,10,13,15,17), static coefficients have ||c||_1 ~ 57. In a 10-qubit simulation with shot noise 0.01, minimax MPF is 10x better than the best single Trotter circuit (k=34) at t = 2.8 and 5x better than the well-conditioned static MPF at t = 4.5, with ||c||_1 ~ 5.",
+  "applies_to": [
+    "time-evolved expectation values on near-term hardware or simulators",
+    "local spin Hamiltonians (the a_2, a_3 terms scale at most linearly in n for short-range bounded-norm lattice models, Appendix B)",
+    "settings where depth, not shot count, is the binding constraint",
+    "choosing step-count ratios k_i and checking kappa"
+  ],
+  "limitations": [
+    "Works for expectation values or quantities linear in rho, not for preparing the state: mu(t) can have negative coefficients and is not a physical state.",
+    "The fitted error constants (0.06 n^2, 0.6 n, 0.00014 n^2, 0.04 n) are for the paper's Heisenberg chain and splitting; the fit underestimates the fourth-order MPF error at small t because it drops the a_2 and a_3 terms.",
+    "Static coefficients are sensitive to k_i: ill-conditioned choices amplify shot noise. Minimax MPF needs extra overlap circuits per time point and a small convex optimization (cvxpy in the paper).",
+    "Sec. V uses Theorem 1's system (powers q = p..2p-1), giving c = (0.016088, -1.794934, 2.778846) for ratios (4,13,17). The minimax paragraph instead uses c^(3) = (0.00612895, -1.55561002, 2.54948107) for the same ratios. Recomputation shows c^(3) and the kappa ~ 57 set solve the even-power system (q = 2,4,...). Which system is used must be stated when quoting kappa.",
+    "Not executable as a registered OpenQEvo method: no method computes MPF coefficients, runs the k_i family, or combines results. The base circuits match trotter_s2 (p = 2) runs with steps = k_i, so a user-side combination is possible but untested."
+  ],
+  "implications": [
+    "When a user needs observables at a fixed depth budget and trotter_s2 is too inaccurate, flag classical-combination MPF over several trotter_s2 runs as a literature-supported, user-assembled option; mark it non-executable as an OpenQEvo method.",
+    "Report kappa = sum |c_i| and the linear system used with any MPF suggestion; budget shots for kappa-amplified sampling error.",
+    "The per-step error fit 0.6 n t^3/k^2 for S_2 on the paper's Heisenberg chain can calibrate trotter_s2 step sweeps on similar spin chains, but is not a bound."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2306.12569/source.json",
+      "locator": "Sec. I (Introduction) and Sec. III, Eqs. (MPF), (mean_value_error1), (mean_value_error2)",
+      "note": "Quantum-classical MPF as a linear combination of separately prepared states; observable error bound including sum_i epsilon_i |c_i| and the condition number kappa."
+    },
+    {
+      "source": "../raw_data/arxiv_2306.12569/source.json",
+      "locator": "Sec. II, Lemma 1 (Trotter error), Eq. (childs_su); Sec. III, Theorem 1 (MPF Trotter error), Eqs. (ZNE), (MPFerror_simple)",
+      "note": "Base product-formula bound and the MPF bound with r = p+1, the a_1, a_2, a_3 coefficients, the large-t form, and the 1/lambda^{2p} vs 1/lambda^p rescaling argument."
+    },
+    {
+      "source": "../raw_data/arxiv_2306.12569/source.json",
+      "locator": "Sec. III, Fig. 1 (table of example MPFs of order p = 2, 4, 6, k_max = 25)",
+      "note": "Step-count tuples chosen by minimizing sum_i |c_i|/k_i^{2p}; quadratic error reduction without increasing circuit depth; repetitions grow by a constant factor."
+    },
+    {
+      "source": "../raw_data/arxiv_2306.12569/source.json",
+      "locator": "Sec. V (Numerical experiments), Eqs. (spin_chain), (order2fit), (order2fit_Tro), (order4fit), (order4fit_Tro); Figs. 2-6",
+      "note": "Heisenberg chain with random fields; coefficients for k = lambda(4,13,17) and lambda(2,9,17,23,25); fitted error laws; n = t = 100, epsilon = 1e-3 benchmark: ~40,000 steps (2nd-order MPF) vs ~1,250 (4th-order MPF), about six-fold depth reduction; 1% error comparison in Fig. 6."
+    },
+    {
+      "source": "../raw_data/arxiv_2306.12569/source.json",
+      "locator": "Sec. IV (Minimax Multi-Product Formulas), Algorithm 1; Sec. V 'Minimax MPFs' paragraph and Fig. 7",
+      "note": "Dynamic MPF via Gram matrix M_ij = Tr(rho_ki rho_kj), minimax penalty epsilon ||x||_2; ||c^(5)||_1 ~ 57 vs ||c^(3)||_1 ~ 5; minimax 10x better than best Trotter at t = 2.8, 5x better than static MPF at t = 4.5 with ||c||_1 ~ 5 (as stated; recomputed from the quoted coefficients: 4.11); exact-data dynamic MPF has ||c||_1 ~ 46 at t = 3.29."
+    }
+  ]
+}

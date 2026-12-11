@@ -1,0 +1,52 @@
+{
+  "id": "trotter-extrapolation-conditioning",
+  "concept": "The choice of Trotter step counts sets the conditioning and sampling overhead of step-size extrapolation",
+  "summary": "Both papers write the extrapolated estimate as a linear combination of expectation values at different step counts whose weights sum to one, so statistical and data errors are amplified by the weights. Endo et al. quantify the shot overhead as Gamma_alg = sum_i gamma'_i^2 (equal variance per point assumed) and note that for polynomial extrapolation of physical noise the analogous Gamma_phys generally grows exponentially with the number of points. Watson and Watkins measure conditioning by ||b||_1 = sum_k |b_k|, which multiplies the per-point data error (total error <= ||O||(epsilon_int + ||b||_1 epsilon_data)); they state that natural choices such as s_k = s/k are poorly conditioned (a sign problem with large b_k), whereas integer step counts r_k = r_scale ceil(R / sin(pi(2k-1)/8m)) with R = sqrt(8) m / pi, from Low et al., give ||b||_1 = O(log m), satisfy m <= r_k/r_scale <= 3 m^2, and keep the shots per point at O(||b||_1^2/epsilon^2 log(m/delta)).",
+  "applies_to": [
+    "choosing the set of `steps` values for an external extrapolation over Trotter runs",
+    "estimating the shot budget for extrapolated observables",
+    "comparing Endo-style ad hoc step sets with Chebyshev-node step sets"
+  ],
+  "limitations": [
+    "The O(log m) conditioning result is proven for the eta = 2 weights of Eq. (exact_b), i.e. extrapolation in s^2 for an even function of s (symmetric product formulas).",
+    "Endo et al. use step sets (25, 20, 15) and (25, 15) without a conditioning analysis and do not report Gamma_alg for them.",
+    "The two papers use different overhead measures (sum of squared weights for variance versus the one-norm for worst-case data error); neither paper reconciles them.",
+    "The Chebyshev step counts are bounded by m r_scale <= r_k <= 3 m^2 r_scale (Eq. Trot_step_bounds), so the largest run is deeper than the smallest by a factor that grows with m."
+  ],
+  "implications": [
+    "When a user extrapolates OpenQEvo trotter_s1 or trotter_s2 results externally, report the weights, their one-norm, and the implied shot multiplier alongside the estimate.",
+    "Prefer the Chebyshev integer step counts of Watson and Watkins with trotter_s2 over evenly spaced counts r_k = k r_1 (s_k = s/k, which the paper calls poorly conditioned); avoid adding points without checking ||b||_1.",
+    "OpenQEvo's `steps` parameter accepts any integer >= 1, so these step sets are executable; the weight computation, observable estimation, and shot allocation must be done outside OpenQEvo."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Sec. IV, Gamma_alg = sum_i gamma'_i^2 and Gamma_alg+phys = Gamma_alg x Gamma_phys",
+      "note": "Shot overhead of algorithmic extrapolation and its product with physical-mitigation overhead."
+    },
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Sec. III A (Linear extrapolation), last paragraph",
+      "note": "Gamma_phys generally increases exponentially with n, so only small n is practical."
+    },
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Sec. V, Fig. 3 caption and resource-allocation paragraph (m_i = M/(3 N_i))",
+      "note": "Step sets (25, 20, 15) and (25, 15) with total runtime M split equally between step counts."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 5 (Richardson Extrapolation), Eqs. (Richard_linalg), (exact_b), (Step_Size), (Trot_step_bounds) and Lemma 'Well-conditioned Richardson Extrapolation'",
+      "note": "Poor conditioning of s_k = s/k; Chebyshev integer step counts give ||b||_1 = O(log m) and m <= r_k/r_scale <= 3 m^2."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 5.2, Eqs. (Error_Decomposition), (Error_Conditions), (Hoeffding_incoherent), (N_scaling)",
+      "note": "Total error <= ||O||(epsilon_int + ||b||_1 epsilon_data) and shots per point O(||b||_1^2/epsilon^2 log(m/delta))."
+    }
+  ]
+}

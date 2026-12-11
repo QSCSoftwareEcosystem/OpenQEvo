@@ -179,6 +179,20 @@ class TestContextLoading:
                     f"{field}: {collection[field]}"
                 )
 
+    def test_key_point_ids_are_unique(self):
+        """Key-point IDs are referenced by rules and wikis, so they must be unique."""
+        ids = [json.loads(p.read_text())["id"] for p in _key_point_paths()]
+        duplicates = {i for i in ids if ids.count(i) > 1}
+        assert not duplicates, f"duplicate key-point IDs: {duplicates}"
+
+    def test_ingested_paper_sources_are_complete(self):
+        """Ingested papers commit metadata and a hash, never their full text."""
+        for source in CONTEXT_DIR.glob("*/raw_data/arxiv_*/source.json"):
+            meta = json.loads(source.read_text())
+            for field in ("arxiv_id", "title", "authors", "sha256", "fulltext"):
+                assert meta.get(field), f"{source} lacks {field}"
+            assert meta["fulltext"].startswith("fulltext."), source
+
     def test_every_raw_data_domain_is_registered(self):
         """A context domain with raw papers must be a manifest collection."""
         registered = {c["raw_data"] for c in MANIFEST["collections"]}

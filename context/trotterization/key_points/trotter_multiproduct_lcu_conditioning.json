@@ -1,0 +1,53 @@
+{
+  "id": "trotter-multiproduct-lcu-conditioning",
+  "concept": "Well-conditioned multiproduct formulas implemented by LCU reach high order with polynomial cost, but need ancillas and controlled product-formula queries",
+  "summary": "A multiproduct formula (MPF) U_k(Delta) = sum_{j=1}^M a_j U_2^{k_j}(Delta/k_j) = e^{-iH Delta} + O(Delta^{2m+1}) combines powers of a symmetric second-order product formula U_2. The coefficients solve the Vandermonde system V_{m,M}(k^{-2}) a = e_1; with M = m the solution is a_j = prod_{q != j} 1/(1-(k_q/k_j)^2). Fractal Suzuki order-alpha formulas make 5^{alpha/2-1} queries to U_2. Chin's choice k_j = j needs only ||k||_1 in O(m^2) queries but is ill-conditioned, with condition number ||a||_1 in e^{Omega(m)}. That amplifies numerical error of U_2 by ||a||_1 and, in a linear-combination-of-unitaries (LCU) circuit, gives success probability ||a||_1^{-2}. Theorem 1 shows that order-2m MPFs exist with integer exponents ||k||_1 in O(m^2 log m) and ||a||_1 in O(log m), built from Chebyshev nodes x_j = sin^2(pi(2j-1)/(4m)) = 1/k_j''^2 and rounded by Eq. (roundedexponent). Theorem 2 (worst case, r = Theta(t lambda), lambda = sum_j ||h_j||) gives error at most epsilon <= 1 with success probability 1 - O(epsilon), using O(t lambda log^2(t lambda/epsilon)) controlled-U_2 queries and O(t lambda log(t lambda/epsilon)) additional gates, via robust oblivious amplitude amplification. Theorem 3 states that MPF error with base U_alpha depends only on nested commutators of depth beta > alpha, so MPFs inherit commutator scaling. Appendix Table I lists optimized U_2-based MPFs, e.g. m=2: k=(1,2), a=(-1/3, 4/3), ||a||_1=1.667, ||k||_1=3; m=3: k=(1,2,6), a=(1/105, -1/6, 81/70), ||a||_1=1.333, ||k||_1=9. All tabulated ||a||_1 values are below 2.",
+  "applies_to": [
+    "fault-tolerant Hamiltonian simulation with an LCU / block-encoding toolchain",
+    "high-precision (small epsilon) long-time simulation where fractal Suzuki cost 5^{alpha/2-1} per step is prohibitive",
+    "Hamiltonians where commutator scaling of product formulas should be kept (e.g. local lattice models)",
+    "choosing MPF exponents k_j and coefficients a_j"
+  ],
+  "limitations": [
+    "Not executable in OpenQEvo: no registered method builds the coefficient state, the controlled select over U_2^{k_j}, or oblivious amplitude amplification. trotter_s2 provides only the uncontrolled base formula U_2.",
+    "Theorem 2 is a worst-case bound in lambda = sum_j ||h_j||; the paper's Heisenberg benchmark (Fig. 2, error plot) chooses step counts empirically by binary search, not from the bound.",
+    "The LCU step succeeds with probability 1/||a||_1^2 per step before amplification; amplification multiplies cost by O(||a||_1). The benchmark includes a factor 3 for oblivious amplitude amplification.",
+    "The paper states (Conclusion) that rigorous bounds on the nested-commutator error are still open."
+  ],
+  "implications": [
+    "When required precision makes trotter_s2 step counts impractical, flag well-conditioned MPFs as a literature-supported but non-executable option; do not recommend them as an OpenQEvo method.",
+    "If MPFs are added later, take exponents from the well-conditioned tables (||a||_1 < 2) rather than k_j = j, whose ||a||_1 grows as e^{Omega(m)}.",
+    "Because an MPF uses U_2 as its base sequence, trotter_s2 circuits are the building block an external LCU implementation would call."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_1907.11679/source.json",
+      "locator": "'The multiproduct conditioning problem' paragraph, Eqs. (TrotterSuzukiIntegrators), (MultiProduct), (VanderMonde), (vandersoln)",
+      "note": "MPF definition over symmetric U_2, Vandermonde system, square-case solution, 5^{alpha/2-1} queries for Suzuki recursion, ill-conditioning ||a||_1 in e^{Omega(m)} for k_j=j and LCU success probability ||a||_1^{-2}."
+    },
+    {
+      "source": "../raw_data/arxiv_1907.11679/source.json",
+      "locator": "Theorem 1 (Well-conditioned multiproduct formulas) and proof, Eqs. (Chebyshev coefficients), (roundedexponent), (OptimizationProblem)",
+      "note": "Existence of order-2m MPFs with ||k||_1 in O(m^2 log m) and ||a||_1 in O(log m); Chebyshev-node construction, rounding to integers, and the linear program for optimal conditioning."
+    },
+    {
+      "source": "../raw_data/arxiv_1907.11679/source.json",
+      "locator": "Theorem 2 (Hamiltonian simulation by well-conditioned multiproduct formulas) and proof",
+      "note": "O(t lambda log^2(t lambda/epsilon)) controlled-U_2 queries, O(t lambda log(t lambda/epsilon)) extra gates, success probability 1-O(epsilon); LCU circuit with coefficient state and selector S; robust oblivious amplitude amplification."
+    },
+    {
+      "source": "../raw_data/arxiv_1907.11679/source.json",
+      "locator": "Theorem 3 (Commutator dependence of multiproduct formulas); 'Heisenberg model benchmark' paragraph and Fig. 2",
+      "note": "Error depends only on nested commutators of depth beta > alpha; numerical 1D Heisenberg benchmark minimizing 3 r ||k|| with empirically chosen r."
+    },
+    {
+      "source": "../raw_data/arxiv_1907.11679/source.json",
+      "locator": "Appendix A (Examples of optimal multi-product formulas), Table I (U_2 base) and Table II (U_4 base)",
+      "note": "Tabulated exponents and exact rational coefficients; e.g. m=2 k=(1,2) a=(-1/3,4/3) ||a||_1=1.667; m=3 k=(1,2,6) a=(1/105,-1/6,81/70) ||a||_1=1.333; all tabulated ||a||_1 < 2, so the oblivious-amplification round count n is always 3."
+    }
+  ]
+}

@@ -20,3 +20,6 @@ PENDING_TASKS.local.md
 .development/
 paper/
 graphify-out/
+
+# Paper full text is fetched locally by scripts/ingest_paper.py, never committed.
+context/*/raw_data/arxiv_*/fulltext.*

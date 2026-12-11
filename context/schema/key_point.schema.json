@@ -42,7 +42,11 @@
         "properties": {
           "source": {
             "type": "string",
-            "description": "Relative path to raw source markdown."
+            "description": "Relative path to raw source markdown, or to an ingested paper's source.json."
+          },
+          "locator": {
+            "type": "string",
+            "description": "Where in the source the claim appears, e.g. 'Sec. III, Theorem 1' or 'Eq. (12)'."
           },
           "note": {
             "type": "string",

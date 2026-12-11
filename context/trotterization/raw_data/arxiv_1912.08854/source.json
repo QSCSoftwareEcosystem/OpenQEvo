@@ -1,0 +1,18 @@
+{
+  "arxiv_id": "1912.08854v3",
+  "title": "A Theory of Trotter Error",
+  "authors": [
+    "Andrew M. Childs",
+    "Yuan Su",
+    "Minh C. Tran",
+    "Nathan Wiebe",
+    "Shuchen Zhu"
+  ],
+  "published": "2019-12-18T19:36:10Z",
+  "doi": "10.1103/PhysRevX.11.011020",
+  "journal_ref": "Phys. Rev. X 11, 011020 (2021)",
+  "abs_url": "http://arxiv.org/abs/1912.08854v3",
+  "fulltext": "fulltext.tex",
+  "sha256": "ce4a6e5320e61be017c01220d7868d436a7a797fb6112edd203824205d105824",
+  "retrieved": "2026-12-10"
+}

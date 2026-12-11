@@ -1,0 +1,19 @@
+{
+  "arxiv_id": "2210.15817v3",
+  "title": "Selection and improvement of product formulae for best performance of quantum simulation",
+  "authors": [
+    "Mauro E. S. Morales",
+    "Pedro C. S. Costa",
+    "Giacomo Pantaleoni",
+    "Daniel K. Burgarth",
+    "Yuval R. Sanders",
+    "Dominic W. Berry"
+  ],
+  "published": "2022-10-28T01:01:52Z",
+  "doi": "10.2478/qic-2025-0001",
+  "journal_ref": "Quantum Information & Computation Volume 25. 1 (2025)",
+  "abs_url": "http://arxiv.org/abs/2210.15817v3",
+  "fulltext": "fulltext.tex",
+  "sha256": "b968dcdaac1e276e1413766b580ba8011da13c96932f2ba4f355f191ef43e7bb",
+  "retrieved": "2026-12-10"
+}

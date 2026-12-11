@@ -1,0 +1,49 @@
+{
+  "id": "trotter-low-order-commutator-bounds",
+  "concept": "Explicit nested-commutator error bounds for first- and second-order product formulas",
+  "summary": "For a Hermitian H = sum_{gamma=1}^{Gamma} H_gamma and t >= 0, Childs et al. prove spectral-norm bounds on the additive error of one step. First order, S_1(t) = prod_{gamma=1}^{Gamma} e^{-itH_gamma} (H_1 applied first): ||S_1(t) - e^{-itH}|| <= (t^2/2) sum_{gamma1=1}^{Gamma} ||[sum_{gamma2=gamma1+1}^{Gamma} H_gamma2, H_gamma1]||. Second order, S_2(t) = prod_{gamma=Gamma}^{1} e^{-i(t/2)H_gamma} prod_{gamma=1}^{Gamma} e^{-i(t/2)H_gamma}: ||S_2(t) - e^{-itH}|| <= (t^3/12) sum_{gamma1} ||[sum_{gamma3=gamma1+1}^{Gamma} H_gamma3, [sum_{gamma2=gamma1+1}^{Gamma} H_gamma2, H_gamma1]]|| + (t^3/24) sum_{gamma1} ||[H_gamma1, [H_gamma1, sum_{gamma2=gamma1+1}^{Gamma} H_gamma2]]||. For two terms these reduce to (t^2/2)||[B,A]|| for e^{-itB}e^{-itA}, and (t^3/12)||[B,[B,A]]|| + (t^3/24)||[A,[A,B]]|| for e^{-i(t/2)A}e^{-itB}e^{-i(t/2)A}. The paper calls them tight because they match the lowest-order BCH term up to one application of the triangle inequality. Over r steps, the paper bounds the total error by r times the error of one step at t/r. The bounds depend on the term ordering through the partial sums over later terms. The paper states that ordering does not change the asymptotic commutator scaling, but it does change constant prefactors.",
+  "applies_to": [
+    "time-independent Hamiltonians given as an explicit sum of Hermitian terms",
+    "first-order Lie-Trotter and second-order symmetric Suzuki formulas with a fixed term ordering",
+    "worst-case (spectral-norm, all input states) error targets"
+  ],
+  "limitations": [
+    "These are upper bounds in the spectral norm over the whole Hilbert space. Childs et al. (Sec. 6) note that they are overly pessimistic for low-energy initial states, and that applying the triangle inequality across steps may be loose.",
+    "The bounds are only as good as the chosen decomposition. The terms H_gamma are whatever the caller groups together, and the paper treats finding a decomposition that maximizes commutativity as an open question (Sec. 6).",
+    "Evaluating the norms of nested commutators of grouped operators needs those operators. For dense matrix terms this costs about as much as building the small-system reference. Bounding a commutator of Pauli sums term by term with the triangle inequality is looser than the stated bound.",
+    "OpenQEvo does not compute these bounds. Its workload helper commutator_graph_density reports the unweighted fraction of anticommuting Pauli pairs, which is not the norm-weighted quantity in the bounds."
+  ],
+  "implications": [
+    "OpenQEvo's trotter_s1 applies terms in input order each step, and trotter_s2 applies a forward half-step sweep followed by a reversed half-step sweep. These match the S_1 and S_2 of Propositions 15 and 16, with OpenQEvo term index k corresponding to gamma = k + 1, so the bounds apply directly to the circuits OpenQEvo builds for a given term order.",
+    "Before running a steps sweep, a recommender can estimate the number of steps from the bound. For trotter_s1, the total error is at most (t^2/(2r)) times the commutator sum; for trotter_s2, at most (t^3/r^2) times [(1/12)(first sum) + (1/24)(second sum)] of Proposition 16. Treat the result as an upper estimate and confirm it against exact evolution on small instances.",
+    "With matrix_terms input, the caller chooses the grouping, for example commuting groups or a T+V split, and the bounds apply to those groups. That route produces a dense unitary only, not a circuit.",
+    "Because the bounds depend on ordering, term ordering is a legitimate tuning knob for prefactors when steps are tight. It does not change the asymptotic step-count scaling."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 5.1 (sec:prefactor_pf12), Proposition 15 (first-order Lie-Trotter) and Proposition 16 (second-order Suzuki); two-term bounds in the text preceding each proposition. Numbering follows the arXiv v3 LaTeX source.",
+      "note": "Exact first- and second-order bounds with constants 1/2, 1/12 and 1/24, and the statement that they match the lowest-order BCH term up to the triangle inequality."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 1.3 (sec:commutator_scaling), paragraph after the preview theorem",
+      "note": "The asymptotic bound is independent of term ordering, but ordering matters for tight constant prefactors and for simulating local observables."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 6 (sec:discussion), seventh paragraph ('Several other questions...')",
+      "note": "The spectral-norm bound is pessimistic for low-energy initial states. Finding a decomposition that maximizes commutativity, and improving the triangle inequality across steps, are open questions."
+    },
+    {
+      "source": "../raw_data/arxiv_2012.09194/source.json",
+      "locator": "Sec. 2.1 (sec:prelim_pf), Eqs. (pf1_error) and (pf2_error)",
+      "note": "Independent restatement of the exact integral representations of first- and second-order Trotter error for a two-term split, as nested commutators conjugated by exponentials."
+    }
+  ]
+}

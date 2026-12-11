@@ -1,0 +1,16 @@
+{
+  "arxiv_id": "2306.12569v2",
+  "title": "Trotter error bounds and dynamic multi-product formulas for Hamiltonian simulation",
+  "authors": [
+    "Sergiy Zhuk",
+    "Niall Robertson",
+    "Sergey Bravyi"
+  ],
+  "published": "2023-06-21T21:07:06Z",
+  "doi": null,
+  "journal_ref": null,
+  "abs_url": "http://arxiv.org/abs/2306.12569v2",
+  "fulltext": "fulltext.tex",
+  "sha256": "5f25f2f7983451fe51f82f9c50c579649048b9ad2a464883a30e65912fb660db",
+  "retrieved": "2026-12-10"
+}

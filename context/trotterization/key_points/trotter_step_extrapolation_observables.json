@@ -1,0 +1,60 @@
+{
+  "id": "trotter-step-extrapolation-observables",
+  "concept": "Extrapolating measured observables in the inverse Trotter step count mitigates algorithmic Trotter error, but only after physical noise is mitigated",
+  "summary": "Endo et al. treat epsilon_N = 1/N as an error parameter: the observable <A(t)>(epsilon_N) = <psi_0|U_{epsilon_N}(t)^dagger A U_{epsilon_N}(t)|psi_0> is Taylor-expanded in epsilon_N and expectation values from several step counts N_n <= ... <= N_1 <= N_0 = N_opt (N_j = N_0/a_j) are linearly combined with weights gamma'_i satisfying sum_i gamma'_i = 1 and sum_i gamma'_i a_i^j = 0, suppressing the algorithmic error to O((1/N_opt)^{n+1}). What is extrapolated is a scalar expectation value, not the state or unitary. The estimator variance is amplified by Gamma_alg = sum_i gamma'_i^2 (assuming equal variance at every N), and combining with physical-noise extrapolation costs Gamma_alg x Gamma_phys. Under a noise model where physical error grows as beta N and algorithmic error as alpha/N, the optimal step count is N_opt = sqrt(alpha/beta) with trace distance 2 sqrt(alpha beta). In their 5-qubit numerics (H = J sum_i Z_3 Z_i + B sum_i X_i, J = 3, B = 2, t = 0.5, inhomogeneous Pauli gate noise, N_opt = 25), algorithmic extrapolation without physical error mitigation did not improve accuracy; with linear physical extrapolation, two-point algorithmic extrapolation (N = 25, 15) reached delta^2 = 3.72e-6 (717x better than no mitigation, for M >~ 1e8), and with exponential physical extrapolation three-point extrapolation (N = 25, 20, 15) reached delta^2 = 6.95e-8 (3.8e4x).",
+  "applies_to": [
+    "time-evolved expectation values of an observable under first-order Trotterization",
+    "noisy near-term hardware where the usable step count is capped by physical error",
+    "workflows that already apply extrapolation-based physical error mitigation"
+  ],
+  "limitations": [
+    "The only stated requirement is that U_{epsilon_N}(t) is an explicit function of epsilon_N with limit U(t) as epsilon_N -> 0+; the paper analyses first-order Trotter only and states, without analysis, that higher-order and randomized formulas can be treated the same way.",
+    "No rigorous resource estimate in terms of T, epsilon, or commutators is given; the O(1/N^m) claim for m-point extrapolation (Appendix A) is asymptotic in N with N-independent coefficients, and Watson and Watkins (2408.14385) note that this work does not provide rigorous resource estimates in terms of the basic simulation parameters.",
+    "Gamma_phys for polynomial (linear) extrapolation generally grows exponentially with the number of points n, so only a small constant n is practical; Gamma_alg for the step counts used is not reported.",
+    "Evidence is numerical on a single 5-qubit model and one observable (X_1); the N_opt = sqrt(alpha/beta) argument assumes the same noise channel in every Trotter step.",
+    "OpenQEvo implements trotter_s1 and trotter_s2 with a `steps` parameter but has no built-in extrapolation, observable estimator, or executable physical-noise mitigation (mitiq_zne is planned metadata only)."
+  ],
+  "implications": [
+    "A user can reproduce the algorithmic half of this scheme faithfully in OpenQEvo by running trotter_s1 (whose per-step product prod_k exp(-i H_k t/N) matches the paper's U_{epsilon_N}) at several `steps` values, computing <A> externally from each returned unitary or circuit, and combining the values with the gamma' weights; the extrapolation itself is external post-processing.",
+    "The physical-noise half (noise boosting and linear or exponential extrapolation) is not executable in OpenQEvo; on noisy hardware do not recommend step-count extrapolation alone, because the paper's numerics show it fails when physical errors are unmitigated.",
+    "On OpenQEvo's noiseless classical execution there is no physical-noise optimum N_opt; step extrapolation then only trades extra runs at smaller step counts for lower algorithmic error.",
+    "Keep this separate from noisy-hardware-error-mitigation: that key point covers noise-scaled ZNE, which does not remove product-formula error; this one extrapolates in the Trotter step instead."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "mitiq_zne"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Sec. IV (Error mitigation for algorithmic errors), Taylor expansion in epsilon_N, linear-combination estimator, Gamma_alg and Gamma_alg+phys definitions",
+      "note": "Defines extrapolation of the observable <A(t)>(epsilon_N) over step counts N_j = N_0/a_j, the O((1/N_opt)^{n+1}) residual, the variance cost Gamma_alg = sum gamma'^2, the combined cost Gamma_alg x Gamma_phys, and the extension claim to higher-order formulas."
+    },
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Sec. II, Eq. (opttrotter): N_opt = sqrt(alpha/beta), D = 2 sqrt(alpha beta)",
+      "note": "Physical error beta N versus algorithmic error alpha/N gives a finite optimal step count under the same-noise-per-step assumption."
+    },
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Sec. III A (Linear extrapolation), Gamma_phys definition",
+      "note": "States that Gamma_phys = sum gamma_i^2 generally increases exponentially with n, so only small n is practical."
+    },
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Sec. V (Numerical simulation), Fig. 3(a)-(c) and accompanying text",
+      "note": "5-qubit numerics: no improvement without physical mitigation; delta^2 = 3.72e-6 (717x) with linear and 6.95e-8 (3.8e4x) with exponential physical extrapolation."
+    },
+    {
+      "source": "../raw_data/arxiv_1808.03623/source.json",
+      "locator": "Appendix A (Error bound for linear extrapolation)",
+      "note": "Two-point extrapolation with N_1, N_2 = O(N) reduces O(1/N) error to O(1/N^2); m points give O(1/N^m)."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 3.1 (Comparison to Previous Extrapolation Results), paragraph 'Richardson Extrapolation'",
+      "note": "Credits Endo et al. with proposing Richardson extrapolation for Trotter error and states that work gives no rigorous resource estimates in terms of the basic simulation parameters."
+    }
+  ]
+}
