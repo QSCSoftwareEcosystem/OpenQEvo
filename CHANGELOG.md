@@ -24,6 +24,9 @@ First tagged release of the MPV.
 - `trotter_s4` (Suzuki fourth order, cross-checked against Qiskit and
   PennyLane order 4) and `estimate_trotter_steps` / `trotter_error_bound`
   (Childs et al. commutator bounds for orders 1 and 2).
+- Six further 2022–2026 product-formula papers ingested (optimised 8th
+  order, noisy order threshold, corrected and norm-aware formulas,
+  randomized multi-product formulas) with 10 key points.
 - `scripts/ingest_paper.py` and `context/INGESTING.md`: ingest arXiv papers
   with committed metadata only; full text stays local.
 - BSD-3-Clause license and `CITATION.cff`.

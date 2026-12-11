@@ -1,0 +1,59 @@
+{
+  "id": "trotter-polygon-product-formula",
+  "concept": "Polygon product formula (POLY): ancilla-free product of Strang sweeps whose error falls exponentially in the cancellation order q at O~(q^2) cost",
+  "summary": "Murota, Dai and Koczor multiply 2q-1 second-order sweeps of the same unit-time evolution, alternately forward and inverted, at auxiliary steps delta_j = delta sin(pi j/(2q)) (polygon circuit V_q(delta), Eq. finite-cancellation-word). Lemma 1 (polygon cancellation) shows that for any formal power series F(z) = I + sum_k z^k E_{2k} with non-commuting coefficients, prod_{j=1}^{2q-1} F(z sin^2(pi j/(2q)))^{(-1)^{j+1}} = I + O(z^q). Each sweep Q_r(delta) is a sequence of r Strang stages with non-uniform physical steps Delta_k = f((k+1)delta) - f(k delta), f(s) = 1 - exp(1 - e^s), plus a final tail stage of length tau_r = exp(1 - e^{r delta}) (r+1 stages in total). Theorem 2 (formal): with rho_q = rho_0/q, delta <= rho_q, eta = (delta/rho_q)^{2q}/(4q) and r_j = ceil(log(1 + log(1/eta))/delta_j), if J <= j_0 or lambda <= lambda_0 q^{2/3}, then ||V_q(delta) - U|| <= C alpha J rho_q^2 (delta/rho_q)^{2q} and D_q(delta) <= C (q log q/delta) log[q log(e rho_q/delta)] exponentials. At delta = rho_q/2 this gives error C alpha J 4^{-q}/q^2 at cost C q^2 log^2 q, against 5^{q-1} Strang stages per step for Suzuki order 2q. Theorem 1: total cost O((t lambda l^{4/3} + l^2) log^2 l) exponentials with l = max{2, log(alpha t/(lambda epsilon))} for general H. For k-local layered H on N sites it is O(t l_N^2 log^2 l_N) with l_N = max{2, log(Nt/epsilon)}, at depth <= D and at most N D gates, with no ancillas.",
+  "applies_to": [
+    "asymptotic, high-precision Hamiltonian simulation with a single ancilla-free circuit (e.g. as a coherent subroutine of phase estimation)",
+    "k-local lattice Hamiltonians given as m layers of disjoint-support terms",
+    "comparisons of product formulas with qubitization, QSP and coherent multiproduct formulas in asymptotic cost tables"
+  ],
+  "limitations": [
+    "Preprint (arXiv 2611.37887v1, unrefereed). Purely theoretical: the paper contains no numerical demonstration. The constants j_0, rho_0, lambda_0, C in Theorem 2 are existential and not given numerically, and the authors state 'our bounds do not establish an advantage at the times and precisions relevant to applications' and that the advantage 'is asymptotic'.",
+    "The AI Use Disclosure states that LLMs were used to draft the appendices (which contain the proofs) and to check mathematical expressions; the proofs have not been independently checked here.",
+    "Theorem 2 requires H to be small at unit time (lambda <= lambda_0 q^{2/3}, or commutator growth scale J <= j_0); general t is handled by splitting into intervals, so the interval length depends on unknown constants. Constants depend on the number of generators m (and on k for local H).",
+    "The paper's expansion of log W through order z^3 (Appendix 'Low-order examples and order conditions', after Eq. (eq:appendix-q3-cubic)) shows that for q <= 4 the cancellation follows from signed-moment conditions alone. The ordering-dependent cancellation that Lemma 1 adds starts at q = 5 (Appendix 'Low-order examples and order conditions').",
+    "Derived, not stated in the paper: an OpenQEvo-side check (scratch script, not committed) of a direct implementation on a 3-term random 8x8 Hamiltonian at unit time with ||H_a|| = 0.5 and eta = 1e-13 reproduced the O(delta^{2q}) scaling for q = 2, 3, 4. At equal Strang-stage count (about 40 to 400 stages) it was 1-3 orders of magnitude less accurate than Suzuki 4th order and than the 21-stage 8th-order composition of trotter-malezic-ostmeyer-8th-order-schemes, with untuned delta and eta.",
+    "Not executable in OpenQEvo (no registered method; src/openqevo/operations.py trotter_operation_sequence uses a fixed dt per step, order in {1, 2, 4}, and for order 4 only the fixed SUZUKI4_STAGES weights). Assemblable at dense-matrix level from trotter_s2.evolve(terms, Delta_k, steps=1) stage by stage, with inverses from negative time or the adjoint; this gives no operation sequence."
+  ],
+  "implications": [
+    "Fits OpenQEvo's Pauli-term schedules without ancillas. Each stage is an ordinary second-order sweep over the Pauli terms at a stage-dependent time, and an inverse sweep is the reversed sweep at negated times. A new method needs only a generator of (term index, time) pairs from q, delta, f and eta, with no new gate types.",
+    "Do not recommend POLY over optimized fixed-order formulas for practical precisions on the strength of this paper: there are no constants, no numerics, and the asymptotic gain needs large q. Cite it as an asymptotic result showing that ancilla-free product formulas can reach polylogarithmic overhead in 1/epsilon.",
+    "If implemented, tune delta, eta and the time map per Hamiltonian (the authors expect such tuning to reduce constants). Benchmark against trotter_s2 and tabulated 8th-order formulas at equal exponential count before any recommendation."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2611.37887/source.json",
+      "locator": "Sec. I (Introduction), Table I (tab:intro-comparison); Sec. II.B (Main result), Theorem 1 (thm:main-informal)",
+      "note": "Asymptotic costs of POLY versus Suzuki, multiproduct formulas, QSP and Lieb-Robinson methods; informal main theorem with general and local cost bounds; no ancilla qubits."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.37887/source.json",
+      "locator": "Sec. III (Polygon cancellation), Eqs. (eq:strang-step), (eq:suzuki-recursion), (eq:suzuki-order-cost), (eq:three-factor-cancellation), (eq:polygon-product-def), (eq:squared-sine-nodes); Lemma 1 (lem:polygon-cancellation), Eq. (eq:polygon-word)",
+      "note": "Strang stage has 2m-1 exponentials; Suzuki order p uses 5^{p/2-1} stages; squared-sine nodes and the polygon cancellation identity for non-commuting error coefficients."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.37887/source.json",
+      "locator": "Sec. IV (Finite circuits with a continuous auxiliary time step), Eqs. (eq:finite-normalized-circuit), (eq:chosen-time-map), (eq:main-cutoff-stages), (eq:finite-cancellation-word); Theorem 2 (thm:order-cost-informal), Eq. (eq:main-order-cost)",
+      "note": "Explicit circuit construction: time map, cutoff, tail stage, polygon circuit; error O(q^{-2}(delta/rho_q)^{2q}) and cost O~(q^2) at delta = rho_q/2."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.37887/source.json",
+      "locator": "Appendix 'Map of the proof', subsection 'Formal statements of Theorems 1 and 2', Theorems (thm:main), (thm:order-cost), Eqs. (eq:time-cost-general), (eq:local-implementation-cost), (eq:appendix-order-cost), (eq:order-cost-fixed-hamiltonian)",
+      "note": "Formal hypotheses (J <= j_0 or lambda <= lambda_0 q^{2/3}), rho_q = rho_0/q, eta and r_j prescriptions, existential constants, and the total-cost bounds."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.37887/source.json",
+      "locator": "Appendix 'Polygon cancellation', subsection 'Low-order examples and order conditions', Eqs. (eq:appendix-degree-two), (eq:appendix-q3-cubic)",
+      "note": "q = 2, 3 nodes (1/2; 1/4, 3/4), leading q = 3 remainder (3/16) z^3 [...]; signed moments suffice through q = 4, Lemma 1 needed from q = 5."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.37887/source.json",
+      "locator": "Sec. V (Discussion) and 'AI Use Disclosure'",
+      "note": "Constants not optimized, no established advantage at practical sizes; LLM use in drafting the appendices."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "trotter-matching-closed-form-mpf",
+  "concept": "Products of R Taylor-modulating MPF blocks reach error O(t^{2 chi R+1}) at depth R S_{2 chi} blocks with resolution factor near 1.2-1.4, and beat Trotter and Childs-Wiebe on non-lattice fermionic models at short times",
+  "summary": "Faehrmann et al. define blocks $\\mathcal{L}_{2\\chi,R}(\\nu, b, t) = \\sum_{q=0}^{2\\chi R}C_qS_{2\\chi}(b_qt)$ with Vandermonde coefficients $\\sum_q C_qb_q^k = \\nu_k$, so the block's Taylor coefficients up to order $2\\chi R$ are set by $\\nu$. The matching MPF $\\prod_{r=1}^{R}\\mathcal{L}(\\nu^{(r)}, b^{(r)}, t)$ (nonlinear constraint Eq. (constraint), solved numerically for $\\chi R \\le 10$) and the closed-form MPF (explicit $\\nu^{(n)}$) both have $\\|U(t) - \\widetilde M_{2\\chi,R}(t)\\| = \\mathcal{O}(t^{2\\chi R+1})$ and the bound $(1 + \\zeta g_\\chi^{2\\chi R+1})\\frac{(\\Lambda t)^{2\\chi R+1}}{(2\\chi R+1)!}$ with $\\Lambda = \\sum_k\\|h_k\\|$, $g_\\chi = \\tfrac{4\\chi}{3}(5/3)^{\\chi-1}$, $\\zeta \\le \\Xi(R\\max|b|)^{2\\chi R}$. Each added $S_{2\\chi}$ block raises the order by $2\\chi$, versus 2 for Childs-Wiebe MPFs; maximum depth is $2LR\\cdot5^{\\chi-1}$. For $2\\chi = 4$, $R = 3$ (equal depth for all methods) with $b$ optimized by basin hopping and Nelder-Mead, $\\Xi^{(\\rm m)} \\approx 1.22$, $\\Xi^{(\\rm cf)} \\approx 1.36$, versus $\\Xi^{(\\rm CW)} \\approx 3.13$ for Childs-Wiebe with $\\ell_q = q$. In operator-distance numerics the new MPFs beat Trotter-Suzuki and Childs-Wiebe for an anti-commuting model, SYK ($N = 10, 14$ Majoranas), a $2\\times2$ spinful Hubbard model and 200 free fermions, but not for the Heisenberg lattice model.",
+  "applies_to": [
+    "short-time evolution (Lambda t up to about 1, larger in the paper's numerics) under Hamiltonians with few commuting terms: Jordan-Wigner fermionic models, SYK, anti-commuting Pauli sums",
+    "settings that already accept an operator-level MPF (randomized sampling or LCU)"
+  ],
+  "limitations": [
+    "The b parameters must be found by black-box global optimization with a tuned loss (error bound with Xi^p substituted); the paper does not tabulate the optimized b or C values, only the resulting Xi, so the reported formulas cannot be reproduced from the text alone.",
+    "Bounds use 1-norm (Lambda) tail estimates, not commutator scaling; the new bounds are looser than the Childs-Wiebe and Trotter bounds and cross over at sum ||h_k|| t < 1 (Sec. V, Fig. (compare_bounds)).",
+    "On lattice Hamiltonians with many commuting terms (Heisenberg, Eq. (heis)) Trotter-Suzuki and Childs-Wiebe perform better (Sec. V).",
+    "Numerics compare the averaged operator (operator distance), not sampled estimates. For free fermions the single-particle propagator e^{-iht} is compared instead of U(t).",
+    "Recomputed: equal-shot repetition counts are ln(3.13)/ln(1.22) ~ 5.7 (matching) and ln(3.13)/ln(1.36) ~ 3.7 (closed form). The Fig. (compare_bounds) caption's 'four to five repetitions' and Sec. V's 'at least four repetitions' therefore overstate the closed-form case (the ratio does not depend on whether shots scale as Xi^2 or Xi^4).", "Recomputed from Eq. (LCU_vandermonde) with l_q = q, K = 2: Xi^(CW) = 3.133 is reproduced only for 2 chi = 2 (S_2 blocks); for the stated 2 chi = 4 the same equation gives Xi^(CW) = 1.610. The paper does not say which base order produced 3.13; if 2 chi = 4 is meant, the resolution advantage over Childs-Wiebe shrinks to 1.61 versus 1.22/1.36 (about 2.4 and 1.5 equal-shot repetitions)",
+    "The paper says the well-conditioned MPFs of Low et al. 'lead to significantly worse resolution factors' (Sec. V) without numbers, while Low et al. tabulate ||a||_1 < 2 for all their U_2-based formulas (trotter-multiproduct-lcu-conditioning), below the 3.13 quoted here for k_q = q (itself an S_2-based value, see above). The settings differ (different base orders and exponents, deeper circuits in Low et al.), so the claims are not directly comparable.",
+    "Not executable in OpenQEvo (operator-level sum, controlled circuits). A dense classical reference is assemblable from signed-time trotter_s2 (chi = 1) or trotter_s4 dense unitaries combined with user-computed C_q; the paper's numerics use 2 chi = 4."
+  ],
+  "implications": [
+    "For fermionic or SYK-like Hamiltonians with few commuting terms and short times, flag matching/closed-form MPFs as a literature option that needs ancilla-controlled circuits; for lattice spin models prefer trotter_s2 or trotter_s4 with step sweeps.",
+    "Any OpenQEvo prototype should start from the closed-form construction (explicit nu) and must ship its own optimized b and coefficients, since the paper does not list them."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2101.07808/source.json",
+      "locator": "Sec. II 'Multi-product formulas', Eqs. (trotter_suzuki), (trotter_bound), (multi_product_formula), (LCU_vandermonde), (childs-wiebe_bound)",
+      "note": "Suzuki S_{2 chi} with 2 * 5^{chi-1}(L-1)+1 exponentials; Childs-Wiebe MPF and its tail bound; choice l_q = q."
+    },
+    {
+      "source": "../raw_data/arxiv_2101.07808/source.json",
+      "locator": "Sec. III.B 'Custom multi-product formulas', Definitions 'Linear combination of time evolution operators' Eqs. (L_definition), (vandermonde), 'Matching multi-product formula' Eq. (constraint), 'Closed-form multi-product formula'; Corollary 'Low depth unitary approximation'; Theorem 'Error bound for custom multi-product formulas'; Table I (tab:compare_methods)",
+      "note": "Construction, O(t^{2 chi R+1}) error, explicit bound with zeta and g_chi, depth 2LR 5^{chi-1}, query complexity and sampling overhead per method."
+    },
+    {
+      "source": "../raw_data/arxiv_2101.07808/source.json",
+      "locator": "Sec. IV.B 'Construction of the new multi-product formulas', Eqs. (decomp0), (decomp2), (scaling1), (LCUv2_idea), (scaling2); Sec. IV.C 'Error of the averaged operators', Eqs. (bound1), (zeta_m), (bound2), (zeta_cf)",
+      "note": "Taylor-modulation argument and proof of the error bound."
+    },
+    {
+      "source": "../raw_data/arxiv_2101.07808/source.json",
+      "locator": "Sec. V 'Comparison and numerical validation', Figs. (compare_bounds) and (compare_numeric), Eqs. (heis), (anticom), (syk), (hubbard), (fermions)",
+      "note": "2 chi = 4, R = 3, Xi^(m) ~ 1.22, Xi^(cf) ~ 1.36, Xi^(CW) ~ 3.13; optimization by basin hopping + Nelder-Mead; advantage for anti-commuting, SYK, Hubbard and free-fermion models, not for Heisenberg."
+    }
+  ]
+}

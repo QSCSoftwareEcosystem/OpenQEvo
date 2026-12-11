@@ -32,6 +32,35 @@ combinations of second-order runs at unchanged depth with amplified shot noise
 OpenQEvo method; the classical combination can be assembled by the user from
 `trotter_s2` runs.
 
+Newer work: Maležič and Ostmeyer publish 8th-order compositions with full
+coefficients; the 21-stage composition of second-order steps fits the stage
+list `trotter_s4` already uses and does best when many terms are applied one
+by one (`trotter-malezic-ostmeyer-8th-order-schemes`). In their noisy
+simulation, second order stays best at two-qubit error around 1e-3 even with
+zero-noise extrapolation; higher order pays from about 1e-4
+(`trotter-high-order-noise-threshold`). A polygon product of second-order
+sweeps reaches polylogarithmic overhead without ancillas, but only
+asymptotically and without practical constants
+(`trotter-polygon-product-formula`). Operator-level multi-product formulas can
+be sampled with one control qubit instead of LCU, at a shot cost growing as the
+fourth power of the coefficient 1-norm (`trotter-randomized-mpf-sampling`);
+short-time variants favour fermionic models with few commuting terms
+(`trotter-matching-closed-form-mpf`). None of these is an OpenQEvo method.
+
+## Perturbed two-group Hamiltonians
+
+For H = A + αB with α ≪ 1 and each part cheap to exponentiate, a corrector
+applied once at each end of the run lowers the second-order error from linear
+to quadratic in α without ancillas (`trotter-symplectic-corrector-perturbed`);
+corrected formulas extend this to higher order
+(`trotter-corrected-high-order-formulas`). Norm-aware splittings that put the
+dominant part outside reach similar per-step orders at a higher per-step cost
+(`trotter-norm-aware-partial-strang`,
+`trotter-norm-aware-lambda-second-order`). None is a registered method; all are
+built from Pauli rotations, so they fit OpenQEvo's operation sequences. This is
+the product-formula alternative to the `interaction_picture` reference on the
+same H0/V split.
+
 ## Step-size extrapolation
 
 Trotter error in a measured observable can be reduced by running the same

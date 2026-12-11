@@ -1,0 +1,60 @@
+{
+  "id": "trotter-norm-aware-partial-strang",
+  "concept": "For H = H_0 + alpha H^(1) with small alpha, putting the dominant H_0 outside a Strang split (Partial-Strang) gives a first-order formula with O(alpha^2 t^2) local error for one extra H_0 exponential",
+  "summary": "Piñeiro Moreno, Krause and Bande take $H = H_0 + \\alpha H^{(1)}$, $H^{(1)} = \\sum_{k=1}^{L} H_k^{(1)}$, with $H_0$ and $H_k^{(1)}$ of comparable norm and $|\\alpha|$ small. The first-order Partial-Strang (PS) formula $U^{[1]}_{\\rm PS}(t) = e^{-iH_0t/2}\\big(\\prod_{k=1}^{L} e^{-i\\alpha H_k^{(1)}t}\\big)e^{-iH_0t/2}$ has local operator-norm error $\\mathcal{O}(\\alpha^2t^2)$ (Theorem 1), versus $\\mathcal{O}(\\alpha t^2)$ for first-order Lie-Trotter-Suzuki $U^{[1]}_{\\rm LTS}(t) = e^{-iH_0t}\\prod_k e^{-i\\alpha H_k^{(1)}t}$, at the cost of one extra $H_0$ exponential. The proof adds a Strang residual $\\le \\frac{|\\alpha|t^3}{24}(2|\\alpha|\\,\\|[H^{(1)},[H^{(1)},H_0]]\\| + \\|[H_0,[H_0,H^{(1)}]]\\|)$ to the inner first-order error $\\le \\frac{\\alpha^2t^2}{2}\\sum_{j<k}\\|[H_j^{(1)},H_k^{(1)}]\\|$; the $\\alpha^2$ scaling holds only for $t \\lesssim t_c \\approx |\\alpha|E_1/E_2$, estimated as $t_c \\sim |\\alpha|L$ for unit-norm terms. Numerics (exact emulation only): on a $3\\times3$ open XY model $H = \\sum_m Z_m + \\sum_{\\langle ij\\rangle}(\\alpha_x X_iX_j + \\alpha_y Y_iY_j)$, $\\alpha_x = -\\alpha_y = \\alpha$, $t = 1$, $N = 100$, Frobenius-norm fits over $\\alpha \\in [0.02, 1]$ give exponents $n \\in [0.9179, 2.0090]$, LTS1 near 1 and PS1 near 2; on STO-3G H$_2$, LiH, BeH$_2$, H$_2$O, NH$_3$ in double-factorized form ($H_0$ = one-body term), PS1 reduces the mean state error by 4.5-8x versus LTS1 (estimate $G \\approx 8$-$11$ from Eq. gain_estimate).",
+  "applies_to": [
+    "Hamiltonians with a dominant, cheaply exponentiated part H_0 (e.g. a sum of commuting single-qubit Z fields) plus weak terms alpha H_k^(1)",
+    "first-order product-formula baselines where one extra H_0 layer per step is affordable",
+    "double-factorized molecular Hamiltonians with H_0 the one-body term (paper's ffsim emulation)"
+  ],
+  "limitations": [
+    "Unrefereed arXiv preprint (2610.31070v1, no journal reference). The paper calls its motivating argument 'not fully rigorous' (Sec. II.B), leaves the worst-case constant C in Eq. (t_scaling_partial_strang) with an unresolved placeholder '[cite or say where/how you prove it]', and states errors only as O(.) local scalings; there is no explicit global bound.",
+    "All evidence is exact classical emulation on 9 qubits (XY) and STO-3G molecules at t = 1, N = 100; no hardware. The XY results use the Frobenius norm ||U - U~||_F, the molecules use mean state distance over ten random initial states, and alpha_k for molecules is a Frobenius-norm ratio within the N-electron sector, while the theory is in operator norm.",
+    "Methods are compared at equal step count N, not at equal exponential count.",
+    "Derived, not stated in the paper: iterating PS gives $[U^{[1]}_{\\rm PS}(\\Delta t)]^N = e^{-iH_0\\Delta t/2}\\,[S_1(\\Delta t)]^N\\,e^{+iH_0\\Delta t/2}$ with $S_1(\\Delta t) = (\\prod_k e^{-i\\alpha H_k^{(1)}\\Delta t})e^{-iH_0\\Delta t}$ (H_0 applied first), checked numerically to 1.6e-15. Since $\\|[e^{-iH_0\\Delta t/2}, e^{-iHt}]\\| \\le |\\alpha|\\,\\|H^{(1)}\\|\\Delta t$, the final-unitary errors of PS1 and LTS1 differ by at most $|\\alpha|\\,\\|H^{(1)}\\|\\Delta t$, independent of t. The alpha-linear LTS1 error is therefore a boundary term that does not accumulate; PS1 is LTS1 with a symplectic (processing) corrector, as in 2409.08265 Sec. 3.1 (see trotter-symplectic-corrector-perturbed). The paper does not discuss this.",
+    "The alpha^2 advantage does not carry to the higher-order PS recursion (Remark iii, Eq. ps_kth_order_general); PS2 (Eq. ps_second_order_expanded) deviated from alpha^2 scaling in the XY numerics.",
+    "Not executable as a registered OpenQEvo method. Assemblable without ancillas: run trotter_s1 on a PauliHamiltonian whose H_0 terms are listed first, then conjugate by a half step of H_0 (e^{-iH_0 dt/2} after, e^{+iH_0 dt/2} before), e.g. from trotter_s1 runs on the H_0 sub-Hamiltonian with t = +-dt/2. If H_0 is a sum of commuting Pauli terms those half steps are exact; otherwise they need their own approximation (the paper uses orbital rotations, which OpenQEvo does not provide)."
+  ],
+  "implications": [
+    "For a split H = H_0 + alpha H^(1), the half-step boundary on trotter_s1 (src/openqevo/methods/trotter.py) is a cheap first-order improvement: two extra half-step H_0 layers per run, not per step. Choose H_0 with the same rule as interaction_picture's reference_term_indices (default: diagonal I/Z terms; src/openqevo/methods/advanced.py).",
+    "Do not cite the 4.5-8x molecular gain or the alpha^2 exponent as a step-count reduction for long simulations: the gain over trotter_s1 in the final unitary is bounded by an additive, t-independent |alpha| ||H^(1)|| dt (derived above).",
+    "Treat this as numerics-only evidence from an unrefereed preprint; validate on the user's Hamiltonian against exact before recommending."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "interaction_picture"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. I, Eq. (thrift_hamiltonian); Sec. II.A 'From THRIFT to general Product Formulas', THRIFT theorem Eq. (thrift_approx), Eqs. (strang_approx_error), (t_scaling_partial_strang)",
+      "note": "Hamiltonian class H = H_0 + alpha H^(1); THRIFT's O(alpha^2 t^2) first-order error and need for e^{-i(H_0 + alpha H_k)t} blocks; Strang replacement error O(|alpha| t^3) with constant C (placeholder text for its proof)."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. II.B 'First-Order Product Formulas', Theorem 1 (thm:ps_first_order), Eqs. (ps_formula), (strang_local_error), (trotter_alpha_error), (ps_single_step); Remarks (i)-(iii), Eqs. (first_trotter), (ps_first_order_general), (ps_kth_order_general)",
+      "note": "PS1 definition, O(alpha^2 t^2) local error from the two explicit bounds, one-extra-exponential overhead versus LTS1 with O(alpha t^2) error, lambda-family, and loss of alpha^2 scaling for the higher-order recursion."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. II.D 'Accumulating errors over time'; Appendix B 'Supplementary Analysis of the alpha-Scaling', Eqs. (crossover_time), (crossover_time_L), Fig. (alpha_convergence_vs_dt)",
+      "note": "Bounds are local; global error by linear accumulation. Crossover t_c ~ |alpha| E_1/E_2 ~ |alpha| L from alpha^2 to alpha scaling; exponents within 0.05 of prediction for alpha <~ 5e-2."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. III.A 'Two-dimensional spin-1/2 XY model', Eq. (XY model), Figs. (dos_figuras) and (dtsweep)",
+      "note": "3x3 open XY, alpha_x = -alpha_y = alpha, t = 1, N = 100, Frobenius norm; fitted exponents n in [0.9179, 2.0090]; PS1 and THRIFT1 within 1%; THRIFT1 better at large dt."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. III.B 'Molecular Hamiltonians', Eq. (Molecular_Hamiltonian_Double_Factorization_Form), Table I (tab:df_benchmark), Eqs. (bound_1b2b), (bound_2b2b), (gain_estimate), Fig. (three_panels)",
+      "note": "DF split with one-body H_0; max_k alpha_k = 0.22-0.50; gain estimate G = 7.7-11.5; measured PS1 vs LTS1 state-error reduction 4.5-8 at t = 1, N = 100."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 3.1 'Correctors for PF1', Eq. (PF1_kernel) and the r-step identity after it",
+      "note": "Independent statement that a first-order formula conjugated by a half-step exponential (symplectic corrector C = lambda B/2) equals the second-order formula, with only boundary cost; supports the derived PS1/LTS1 equivalence."
+    }
+  ]
+}

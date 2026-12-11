@@ -1,0 +1,49 @@
+{
+  "id": "trotter-norm-aware-lambda-second-order",
+  "concept": "A second-order splitting with outer weight lambda~ = 1/2 - sqrt(3)/6 on the dominant H_0 removes the alpha-linear third-order error, at 4L+1 instead of 2L+1 exponentials per step",
+  "summary": "For $H = H_0 + \\alpha H^{(1)}$, Lemma 1 states that $e^{-i\\lambda H_0t}e^{-i\\alpha H^{(1)}t/2}e^{-i(1-2\\lambda)H_0t}e^{-i\\alpha H^{(1)}t/2}e^{-i\\lambda H_0t}$ is second order for any real $\\lambda$, with third-order error coefficients $\\gamma_1 = -\\alpha(1-6\\lambda)/24$ on $[H^{(1)},[H^{(1)},H_0]]$ and $\\gamma_2 = -\\tfrac{1}{12} + \\tfrac{\\lambda}{2} - \\tfrac{\\lambda^2}{2}$ on $[H_0,[H_0,H^{(1)}]]$, both multiplied by $\\alpha t^3$. Choosing $\\gamma_2 = 0$, i.e. $\\tilde\\lambda = \\tfrac12 - \\tfrac{\\sqrt3}{6} \\approx 0.211325$, and replacing each $e^{-i\\alpha H^{(1)}t/2}$ by the symmetric second-order product $\\prod_{k=1}^{L}e^{-i\\alpha H_k^{(1)}t/4}\\prod_{k=L}^{1}e^{-i\\alpha H_k^{(1)}t/4}$ gives $U^{[2]}_{\\tilde\\lambda}$ with local error $\\mathcal{O}(\\alpha^2t^3)$ (Proposition 1), versus $\\mathcal{O}(\\alpha t^3)$ for second-order LTS. $U^{[2]}_{\\tilde\\lambda}$ and Ostmeyer's $U^{[2]}_{\\rm OG}$ use $4L+1$ exponentials per step; second- and fourth-order LTS use $2L+1$ and $10L+1$. Minimizing $\\gamma_1^2+\\gamma_2^2$ gives $\\tilde\\lambda(\\alpha\\to1) \\approx 0.193183$ (Omelyan's value); numerically the optimal $\\lambda$ for $U^{[2]}_{\\rm OG}$ approaches $\\tilde\\lambda$ as $\\alpha \\to 0$ on ten spin, Fermi-Hubbard and random $k$-local models (7-10 qubits, $t = 1$, $N = 100$). On the $3\\times3$ XY model and STO-3G molecules both second-order variants beat second-order LTS at equal $N$.",
+  "applies_to": [
+    "H = H_0 + alpha H^(1) with small alpha and cheaply exponentiated H_0",
+    "second-order simulations where about twice the exponentials of a trotter_s2 step is affordable",
+    "Hamiltonians whose H_k^(1) terms do not mutually commute (inner splitting is a standard symmetric product)"
+  ],
+  "limitations": [
+    "Unrefereed arXiv preprint (2610.31070v1). The O(alpha^2 t^3) claim is a leading-order BCH statement without explicit constants; evidence beyond that is exact emulation at t = 1, N = 100 in Frobenius norm (XY) or mean state distance (molecules).",
+    "Comparisons are at equal step count N, not at equal exponential count. U^[2]_lambda~ costs 4L+1 exponentials per step versus 2L+1 for trotter_s2, so at equal cost trotter_s2 can take about twice as many steps (about 4x lower second-order error); the paper reports no equal-cost comparison.",
+    "Recomputed numerically (Lemma 1 with random 4x4 Hermitian H_0, H^(1)): the third-order term is $i\\alpha t^3(\\gamma_1[H^{(1)},[H^{(1)},H_0]] - \\gamma_2[H_0,[H_0,H^{(1)}]])$. The magnitudes of gamma_1 and gamma_2 match the paper, but the relative sign differs from Eq. (lambda_error) and from x_3 in Appendix A, and Eq. (lambda_error) carries -i where x_3 carries +i. lambda~ = 0.211325 (gamma_2 = 0) and 0.193183 (minimum of gamma_1^2 + gamma_2^2 at alpha = 1) are unaffected and were reproduced.",
+    "As alpha -> 1 the alpha-suppression disappears and the relative ranking of the second-order variants is model dependent (Sec. III.A).",
+    "Not executable as a registered OpenQEvo method. Assemblable without ancillas: compose an H_0 run for lambda~ t, a trotter_s2 run with steps = 1 on the H^(1) sub-Hamiltonian for time t/2, an H_0 run for (1 - 2 lambda~) t, the same trotter_s2 run, and an H_0 run for lambda~ t; repeat per step. H_0 runs are exact if H_0 is a sum of commuting Pauli terms."
+  ],
+  "implications": [
+    "Flag U^[2]_lambda~ as a literature option for small-alpha splits when trotter_s2 is too inaccurate, and require an equal-exponential-count check against trotter_s2 (and trotter_s4 where available) before recommending it.",
+    "A native implementation would be a new operation schedule in src/openqevo/operations.py with non-uniform stage weights on a user- or interaction_picture-style H_0/H^(1) split; no ancillas are needed.",
+    "Where only the alpha-linear error should be removed, the symplectic corrector of 2409.08265 reaches the same O(alpha^2 t^3) local order with an additive rather than per-step cost, but needs A and B each exactly simulatable (trotter-symplectic-corrector-perturbed)."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1",
+    "interaction_picture"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. II.B, Lemma 1 (lem:lambda_decomp), Eqs. (lambda_decomp), (lambda_error), (gamma_coeffs), Remarks (i)-(ii); Appendix A 'Proof of Lemma 1', Eqs. (S_lambda_decomp), (yoshida_S), (error_polynomial), (cubic_condition), (roots_alpha0), (root1_expansion)",
+      "note": "Second-order lambda family, gamma_1 and gamma_2, lambda~ = 1/2 - sqrt(3)/6 ~ 0.211325 and 0.193183 at alpha -> 1; lambda = 1/2 recovers Strang."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. II.C 'Second-Order Product Formulas', Eq. (second_order_alpha), Proposition 1 (prop:ps_second_order), Eqs. (ps_second_order_formula), (omelyan_general), (second_trotter)",
+      "note": "U^[2]_lambda~ with O(alpha^2 t^3) local error; Ostmeyer's OG variant; exponential counts 4L+1 versus 2L+1 (LTS2) and 10L+1 (LTS4)."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Sec. III.A, Fig. (dos_figuras), Fig. (dtsweep); Sec. III.B, Fig. (three_panels)",
+      "note": "Second-order lambda~ and OG variants lowest among second-order methods for small alpha at equal N; the OG/lambda~ error ratio approaches 1 from below as alpha -> 0 (OG slightly more accurate); PS2 competitive for molecules."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.31070/source.json",
+      "locator": "Appendix C 'Multiple small parameters', Eqs. (thrift_general_hamiltonian), (trotter_alphas_error), Table II (tab:systems), Fig. (lambda_universality)",
+      "note": "Extension to several alpha_k with mean |alpha_k|; optimal lambda for U^[2]_OG collapses to lambda~ as alpha -> 0 on ten benchmark models, deviation ~ alpha^2 down to a dt^2 floor."
+    }
+  ]
+}

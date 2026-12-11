@@ -1,0 +1,22 @@
+{
+  "arxiv_id": "2409.08265v4",
+  "title": "Faster Algorithmic Quantum and Classical Simulations by Corrected Product Formulas",
+  "authors": [
+    "Mohsen Bagherimehrab",
+    "Luis Mantilla Calderon",
+    "Dominic W. Berry",
+    "Philipp Schleich",
+    "Mohammad Ghazi Vakili",
+    "Abdulrahman Aldossary",
+    "Jorge A. Campos Gonzalez Angulo",
+    "Christoph Gorgulla",
+    "Alan Aspuru-Guzik"
+  ],
+  "published": "2024-09-12T17:56:43Z",
+  "doi": "10.1103/phk5-slkl",
+  "journal_ref": "PRX Quantum 7, 033018 (2026)",
+  "abs_url": "http://arxiv.org/abs/2409.08265v4",
+  "fulltext": "fulltext.tex",
+  "sha256": "d7729405a3f4bea349bd7f453fad12825a6e2cfc581d510e78d916a75da2a833",
+  "retrieved": "2026-12-10"
+}

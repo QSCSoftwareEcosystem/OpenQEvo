@@ -1,0 +1,47 @@
+{
+  "id": "trotter-corrected-high-order-formulas",
+  "concept": "Corrected product formulas of order 2k gain a factor alpha (perturbed) or two orders in lambda (non-perturbed) over Suzuki PF2k, at a small multiplicative cost when built from a corrected PF2",
+  "summary": "Using a corrected PF2 with time-reversal symmetry as the base of Suzuki's recursion, Bagherimehrab et al. obtain: for perturbed $H = A + \\alpha B$, CPF$2k$ with error $\\mathcal{O}(\\alpha^2|\\lambda|^{2k+1})$ versus $\\mathcal{O}(\\alpha|\\lambda|^{2k+1})$ for PF$2k$ (Theorem 1, standard $p_k = 1/(4-4^{1/(2k-1)})$); for non-perturbed $H = A + B$, a symmetric corrector $C_{\\rm sym} = \\tfrac{\\lambda^3}{48}[A+2B,A,B]$ gives a PF2 with $\\mathcal{O}(|\\lambda|^5)$ error, and the recursion with $a_k = 1/(4-4^{1/(2k+1)})$ gives CPF$2k$ with $\\mathcal{O}(|\\lambda|^{2k+3})$ (Theorem 2). These base-case correctors do not cancel between steps, so the cost grows by a multiplicative factor; $e^{C_{\\rm sym}}$ is compiled by $P(a) = S_2(a\\lambda)S_2(-2a\\lambda)S_2(a\\lambda)$ with $a = (4c)^{1/3}$ (7 exponentials, $\\mathcal{O}(|\\lambda|^5)$). A fourth-order formula with a purely symplectic (additive-cost) corrector $C = c\\lambda^4\\mathrm{ad}_A^3(\\alpha B)$, $c = \\tfrac{7}{5760}(4s^5+(1-4s)^5) + \\tfrac{1}{72}s(1-2s)(1-3s)(1-4s)(1-5s)$, $s = 1/(4-\\sqrt[3]{4})$, has error $\\mathcal{O}(\\alpha^2|\\lambda|^5 + \\alpha|\\lambda|^7)$ (Proposition 2); similar symplectic correctors exist for Yoshida-type YPF6/YPF8 (Table 2).",
+  "applies_to": [
+    "two-group Hamiltonians with exactly simulatable partitions",
+    "fourth-order and higher product formulas in high-precision classical or fault-tolerant settings",
+    "perturbed systems where alpha can serve as an extra error-control parameter"
+  ],
+  "limitations": [
+    "Error statements are asymptotic O(.) in the spectral norm without explicit prefactors; the paper notes high-order formulas have prefactors that grow rapidly with 2k (Sec. 8).",
+    "Derived, not stated in the paper: the symmetric-corrected PF2 is P(a) S_2 P(a) with P(a) = S_2(a lambda) S_2(-2a lambda) S_2(a lambda), i.e. 7 S_2 stages per step for an O(|lambda|^5) local error, versus 5 S_2 stages for Suzuki's 5-stage S_4 of the same order; the paper does not compare against S_4 or optimized fourth-order formulas at equal exponential count.",
+    "Eq. (Csym_base) writes the symmetric corrector as e^{C_sym} S_2 e^{-C_sym}, whereas the symmetric-corrector definition Eq. (symC) is e^{C} e^{K} e^{C}; the sign of the second factor is inconsistent as printed. Checked numerically: e^{C_sym} S_2 e^{+C_sym} has O(|lambda|^5) error, while the printed e^{C_sym} S_2 e^{-C_sym} leaves O(|lambda|^3), so e^{+C_sym} is meant.",
+    "Sec. 3.4.2 first says all intermediate correctors of the recursive perturbed CPF2k cancel (additive cost), then that this construction adds a multiplicative factor; the correctors of stages with different time arguments differ, so they do not cancel and the multiplicative statement is the consistent one. Proposition 2's constant c was recomputed numerically (agrees to 3e-4 relative) and its CPF4 error scales as alpha^2.", "Compilation of ad_A^3 and higher nested commutators needs the linear-system construction of Proposition 4 (prop:high_oerdr_comp) and Table 4; this is more involved than the PF1/PF2 correctors.",
+    "Not executable in OpenQEvo (trotter_s4 is an uncorrected Suzuki S_4). Assemblable in principle from signed-time trotter_s2 runs on the [A, B]-ordered Hamiltonian plus compiled corrector exponentials, untested."
+  ],
+  "implications": [
+    "Rank below the PF2 symplectic corrector (trotter-symplectic-corrector-perturbed) for OpenQEvo: higher effort, and for alpha = 1 the gain must be checked against trotter_s4 and optimized formulas (trotter-optimized-high-order-formulas) at equal exponential count.",
+    "With trotter_s4 available, Proposition 2's CPF4 corrector (one-time cost) is the natural next step for perturbed two-group Hamiltonians."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s4"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 2, Theorem 1 'High-order CPFs for perturbed systems' Eq. (CPF2k_pert), Proposition 2 (prop:CPF4) Eqs. (constants), (PF4), (CPF4symp), Theorem 2 'Higher-order CPFs for non-perturbed systems' Eq. (CPF2k_nonpert)",
+      "note": "Main high-order results: O(alpha^2 |lambda|^{2k+1}), symplectic CPF4 with explicit c, and O(|lambda|^{2k+3}) for non-perturbed systems with modified a_k."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 3.2, Eqs. (CPF2comp), (Csym_base); Sec. 3.4 'Correctors for higher-order PFs', Eqs. (CPF4sym), (CPF2k_sym), (K4), (K4exp)",
+      "note": "Symmetric and composite PF2 correctors; recursion with a_k = 1/(4 - 4^{1/(2k+1)}); derivation of the CPF4 corrector constant."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 4 'Correctors for Yoshida-based product formulas', Table 2 (tab:correctorsYPF)",
+      "note": "Symplectic correctors for YPF6, YPF8 and YPF2k with O(alpha^2 |lambda|^{2k+1}) error."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 5.1, Eq. (P) and Table 3; Sec. 5.2, Proposition 4 (prop:high_oerdr_comp), Table 4 (tab:solution)",
+      "note": "P(a) compilation of the symmetric corrector (7 exponentials, time-reversal symmetric) and compilation of higher nested commutators."
+    }
+  ]
+}
