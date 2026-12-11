@@ -14,4 +14,8 @@ First tagged release of the MPV.
 - Schema-validated method context, selection rules, and executable
   recommendation payloads via `openqevo.execute_recommendation(...)`.
 - Method context now ships inside the wheel, so installed packages load it.
+- Context layer completed for every implemented method: Krylov and qDRIFT
+  key points and wiki pages extracted from their raw papers; Krylov and
+  annealing selection rules; qDRIFT rule regimes; stale annealing and
+  interaction-picture status corrected. QITE removed as out of scope.
 - BSD-3-Clause license and `CITATION.cff`.

@@ -40,6 +40,30 @@
       "key_points": "annealing/key_points",
       "wiki": "annealing/wiki",
       "selection_rules": "selection/rules.json"
+    },
+    {
+      "id": "krylov_subspace",
+      "description": "Krylov-subspace time propagation and quantum Krylov subspace methods.",
+      "raw_data": "krylov_subspace/raw_data",
+      "key_points": "krylov_subspace/key_points",
+      "wiki": "krylov_subspace/wiki",
+      "selection_rules": "selection/rules.json"
+    },
+    {
+      "id": "qdrift",
+      "description": "qDRIFT error bounds, importance sampling, and hybrid qDRIFT-Trotter schemes.",
+      "raw_data": "qdrift/raw_data",
+      "key_points": "qdrift/key_points",
+      "wiki": "qdrift/wiki",
+      "selection_rules": "selection/rules.json"
+    },
+    {
+      "id": "software",
+      "description": "Adapter APIs and the OpenQEvo execution-bridge contract.",
+      "raw_data": "software/raw_data",
+      "key_points": "software/key_points",
+      "wiki": "software/wiki",
+      "selection_rules": "selection/rules.json"
     }
   ]
 }

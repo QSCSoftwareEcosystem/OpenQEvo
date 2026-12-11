@@ -50,8 +50,8 @@
   "example_path": "examples/advanced_evolution.py",
   "references": [
     {
-      "title": "Krylov-subspace approximation methods for quantum time evolution",
-      "url": "../krylov_subspace/krylov_subspace.md"
+      "title": "Krylov-subspace context",
+      "url": "../krylov_subspace/wiki/index.md"
     }
   ]
 }

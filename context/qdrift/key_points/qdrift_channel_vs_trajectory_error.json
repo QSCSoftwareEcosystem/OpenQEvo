@@ -1,0 +1,39 @@
+{
+  "id": "qdrift-channel-vs-trajectory-error",
+  "concept": "The qDRIFT precision guarantee is a channel (diamond-norm) guarantee, not a per-trajectory guarantee",
+  "summary": "Campbell's bound epsilon <~ 2 lambda^2 t^2 / N controls the expected qDRIFT channel, i.e. the mixed state obtained when a fresh, independently sampled gate sequence is used on each run and the sequence identity is forgotten. A single fixed sampled unitary typically has a much larger error, closer to sqrt(epsilon). The mixing lemma explains the gap: the error of a random-unitary channel is linear in the error of the averaged operation but only quadratic in the error of each individual unitary. A single realization can still be accurate with high probability, but reaching a given accuracy that way needs a quadratically longer sequence.",
+  "applies_to": [
+    "interpreting qDRIFT error bounds",
+    "observable estimation from many randomized circuits",
+    "validating one sampled qDRIFT unitary against exact evolution",
+    "randomized product formulas analysed with the mixing lemma"
+  ],
+  "limitations": [
+    "The sqrt(epsilon) estimate for a single instance is a typical-case statistical argument in Campbell, not a rigorous bound.",
+    "The channel guarantee only holds for expectation values estimated over many runs that each use a new, independently drawn sequence.",
+    "Piccinelli et al. state the single-realization claim with a citation to another reference; the precise statement is not reproduced in the cited source."
+  ],
+  "implications": [
+    "Compare OpenQEvo run_ensemble(...) / ensemble_channel(...) output, not a single run(...) trajectory, against the 2(lambda t)^2/N bound.",
+    "When reporting a single seeded trajectory, label its error as a trajectory error and do not compare it to the channel bound.",
+    "For hardware-style estimates, draw a new seed per shot group rather than reusing one sampled sequence for all shots."
+  ],
+  "related_methods": [
+    "qdrift",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Campbell2019_a/Campbell2019_a.md",
+      "note": "Diamond-norm distance section: a specific random unitary V_j typically has error closer to sqrt(epsilon); the forgotten-sequence mixed state (Eq. 12) is epsilon-close, so estimates over runs with new random unitaries are governed by epsilon."
+    },
+    {
+      "source": "../raw_data/Childs2019_b/Childs2019_b.md",
+      "note": "Lemma 1 (mixing lemma): a random-unitary channel's diamond-norm error is at most a^2 + 2b, linear in the error b of the averaged operator and quadratic in the per-unitary error a."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_f/Piccinelli2026_f.md",
+      "note": "Section II.B: a single term of the qDRIFT channel sum approximates the evolution accurately with high probability, but the required N grows quadratically compared with the channel protocol."
+    }
+  ]
+}

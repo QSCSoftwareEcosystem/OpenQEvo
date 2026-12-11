@@ -1,0 +1,51 @@
+{
+  "id": "krylov-quantum-overlap-ill-conditioning",
+  "concept": "Non-orthogonal quantum Krylov bases make the overlap matrix ill-conditioned, with a time-step trade-off between Krylov fidelity and linear independence",
+  "summary": "Quantum Krylov bases are non-orthogonal, and their vectors become nearly linearly dependent as the subspace grows, so the overlap matrix S becomes ill-conditioned and the generalized eigenproblem becomes sensitive to noise and sampling error. Small real-time steps reproduce the classical Krylov space but make S nearly singular; larger steps reduce collapse but distort the span through the 2 pi/dt periodicity and cost deeper circuits. Reported mitigations include orthogonal multireference starting states, Fourier energy filtering, deformation of the basis generator, linear-dependence checks, and regularization thresholds.",
+  "applies_to": [
+    "QFD/QKSD, MRSQK, QLanczos, QDavidson, QKUD, SKQD",
+    "noise and shot-sampling robustness of quantum subspace methods",
+    "choosing time steps for real-time Krylov bases"
+  ],
+  "limitations": [
+    "Evidence is from eigenvalue-estimation settings; the classical Lanczos propagator in OpenQEvo uses an orthonormal basis and does not form a measured overlap matrix.",
+    "Conditioning numbers are system- and step-specific (for example kappa(S) reached ~1e17 at 12 single-reference states for H6 in Stair2020_e).",
+    "CONFLICT: Asthana2026_a concludes that overlap conditioning, not time-evolution fidelity, is the dominant limiter, whereas Stair2020_e finds that the real-time propagator must be sufficiently accurate, with low Trotter numbers (m = 1, 2) giving errors too large. Both are kept; they come from different methods (QKUD vs MRSQK) and benchmarks."
+  ],
+  "implications": [
+    "This failure mode belongs to quantum Krylov eigensolvers; it is not a reason to avoid OpenQEvo krylov for time propagation, but the krylov method's own Lanczos loss of orthogonality and breakdown tolerance still need checking against exact for the chosen krylov_dim.",
+    "If OpenQEvo later adds a quantum Krylov eigensolver, it should expose overlap regularization or thresholding and report the overlap condition number.",
+    "Trotter-step accuracy matters for real-time Krylov bases (Stair2020_e), so links to trotter_s1/trotter_s2 error guidance are relevant."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "qdrift"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Stair2020_e/Stair2020_e.md",
+      "note": "Shows that small dt reproduces the classical Krylov basis but makes S nearly singular; Table 1 reports single-reference condition numbers up to ~1e17 versus ~1e5-1e6 for multireference MRSQK; reports low Trotter numbers give errors too large."
+    },
+    {
+      "source": "../raw_data/Cortes2022_b/Cortes2022_b.md",
+      "note": "Reports large overlap condition numbers for single-reference Krylov that worsen with time steps, that more time steps do not help KDM while larger steps do (at higher Trotter cost), and that FDM filtering gives condition numbers orders of magnitude smaller."
+    },
+    {
+      "source": "../raw_data/Asthana2026_a/Asthana2026_a.md",
+      "note": "Describes the time-step trade-off (small dt causes basis collapse, larger dt distorts the span via 2 pi/dt periodicity), reports fixed-dt QRTE becoming unreliable as lattice size grows, and argues overlap conditioning is the key resource."
+    },
+    {
+      "source": "../raw_data/Motta2020_c/Motta2020_c.md",
+      "note": "States QLanczos must be stabilized against nearly linearly dependent successive vectors, especially with inexact QITE, noise, and sampling."
+    },
+    {
+      "source": "../raw_data/Tkachenko2024_g/Tkachenko2024_g.md",
+      "note": "Reports QLanczos numerical instability as states quickly become linearly dependent (no convergence for six-spin systems) and uses linear-dependency checks; finds 1e-4 matrix-element precision needed for stability."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_d/Piccinelli2026_d.md",
+      "note": "Convergence bound for qDRIFT-based Krylov diagonalization includes a regularization threshold epsilon_R on the overlap matrix."
+    }
+  ]
+}

@@ -76,8 +76,9 @@ planned method as an executable call.
 
 OpenQEvo recommends and implements quantum state/time-evolution strategies and
 primitives. In scope families include product formulas, randomized evolution
-such as qDRIFT, interaction-picture or QIT-style evolution, annealing or
-adiabatic evolution, and exact reference evolution.
+such as qDRIFT, interaction-picture evolution, Krylov-subspace propagation,
+annealing or adiabatic evolution, and exact reference evolution. Imaginary-time
+and other non-unitary state-preparation methods such as QITE are out of scope.
 
 Full variational workflows such as VQE and ADAPT-VQE are external consumers,
 not OpenQEvo-owned methods. If a user asks about VQE, interpret the OpenQEvo
@@ -96,12 +97,15 @@ For quantum chemistry tasks involving VQE-UCCSD, QPE full-CI, size consistency, 
 
 When commutation structure is unknown, recommend profiling the Hamiltonian terms or benchmarking against `exact` for small instances before choosing final Trotter steps.
 
-When the Hamiltonian is time dependent, has a dominant exactly simulable component, or direct Trotter depth is impractical, flag interaction-picture or hybrid methods as literature-supported alternatives even if they are not yet native OpenQEvo methods.
+Use `qdrift` for Hamiltonians with many terms whose total weight lambda is much smaller than the largest coefficient times the term count (many weak terms). Compare ensembles, not single trajectories, against its expected-channel bound, and prefer higher-order Trotter for comparable term strengths, long times, or high precision.
 
-When the user asks for qDRIFT, randomized evolution, QIT, interaction-picture
-evolution, or annealing, separate scope suitability from implementation
-availability. These families are in OpenQEvo scope, but method metadata should
-not claim native support until implementation and tests exist.
+When the Hamiltonian has a dominant exactly simulable component and direct Trotter depth is impractical, use the experimental dense `interaction_picture` reference for small systems. Interaction-picture circuits and resource estimates are not executable.
+
+Use the experimental dense `krylov` reference for small-system real-time propagation, choosing `krylov_dim` above the spreading scale of the requested time. Do not use it for eigenvalue or energy estimation; quantum Krylov eigensolvers are not OpenQEvo methods.
+
+Use the experimental dense `annealing` reference for small-system adiabatic evolution along a linear schedule, sweeping total time to check adiabaticity.
+
+Separate scope suitability from implementation availability: hybrid qDRIFT-Trotter splits, randomized permuted product formulas, non-linear annealing schedules, and circuit-level interaction-picture or Krylov methods are in scope but not executable.
 
 When the backend is noisy hardware or a noisy simulator, recommend error
 mitigation as an optional wrapper around the selected base evolution method.

@@ -19,19 +19,9 @@ WIKI_MANIFEST_SCHEMA_PATH = CONTEXT_DIR / "schema" / "wiki_manifest.schema.json"
 RECOMMENDATION_SCHEMA_PATH = CONTEXT_DIR / "schema" / "recommendation.schema.json"
 RECOMMENDATION_EXAMPLES_DIR = CONTEXT_DIR / "selection" / "recommendation_examples"
 SOFTWARE_SOURCE_INVENTORY_PATH = CONTEXT_DIR / "software" / "source_inventory.md"
-KEY_POINT_DIRS = (
-    CONTEXT_DIR / "trotterization" / "key_points",
-    CONTEXT_DIR / "randomized_methods" / "key_points",
-    CONTEXT_DIR / "interaction_picture" / "key_points",
-    CONTEXT_DIR / "annealing" / "key_points",
-    CONTEXT_DIR / "software" / "key_points",
-)
-WIKI_DIRS = (
-    CONTEXT_DIR / "trotterization" / "wiki",
-    CONTEXT_DIR / "randomized_methods" / "wiki",
-    CONTEXT_DIR / "interaction_picture" / "wiki",
-    CONTEXT_DIR / "annealing" / "wiki",
-)
+MANIFEST = json.loads((CONTEXT_DIR / "wiki_manifest.json").read_text())
+KEY_POINT_DIRS = tuple(CONTEXT_DIR / c["key_points"] for c in MANIFEST["collections"])
+WIKI_DIRS = tuple(CONTEXT_DIR / c["wiki"] for c in MANIFEST["collections"])
 
 
 def _key_point_paths():
@@ -188,6 +178,13 @@ class TestContextLoading:
                     f"Manifest collection {collection['id']} has missing "
                     f"{field}: {collection[field]}"
                 )
+
+    def test_every_raw_data_domain_is_registered(self):
+        """A context domain with raw papers must be a manifest collection."""
+        registered = {c["raw_data"] for c in MANIFEST["collections"]}
+        for raw_dir in CONTEXT_DIR.glob("*/raw_data"):
+            relative = raw_dir.relative_to(CONTEXT_DIR).as_posix()
+            assert relative in registered, f"{relative} is not in wiki_manifest.json"
 
     def test_recommendation_schema_validates_executable_payload(self):
         """LLM recommendations should validate against the output schema."""

@@ -1,0 +1,37 @@
+{
+  "id": "qdrift-hybrid-deterministic-partition",
+  "concept": "Treat dominant or cheap terms deterministically and sample only the weak tail with qDRIFT",
+  "summary": "Hybrid schemes split H = A + B, simulating the strong part A with a deterministic product formula and the weak part B stochastically. In SparSto (Ouyang et al.), terms above a strength threshold form an always-kept active set, and the weaker inactive terms are kept with probability p_j = c h_j (the linear ansatz) and rescaled by 1/p_j. As the gate budget grows, the optimal active set grows from empty (qDRIFT-like) to all terms (randomized first-order Trotter). At intermediate budgets, SparSto beats both endpoints by about an order of magnitude on electronic-structure bounds. Kiss et al.'s composite channels give the bias of such a split as a sum of commutator terms for A plus lambda_B^2 (1 + E_p[w]) / N_B for the qDRIFT part. They derive an optimal N_B per segment and note that the split pays off when lambda_B is small, or when B holds expensive terms with small norms.",
+  "applies_to": [
+    "Hamiltonians with power-law or strongly skewed coefficient distributions",
+    "electronic-structure Hamiltonians with many weak terms",
+    "perturbative splittings such as a symmetric model plus small symmetry-breaking terms",
+    "intermediate gate budgets between the qDRIFT and Trotter regimes"
+  ],
+  "limitations": [
+    "SparSto's advantage is established on rigorous upper bounds, with a limited brute-force search over active-set size, not on empirical performance.",
+    "The partition must be chosen or optimised per Hamiltonian; the sources leave direct optimisation of the split to future work.",
+    "The composite-channel concentration bound needs r compositions per experiment, and its cost depends on commutator norms that may be expensive to compute.",
+    "Neither SparSto nor composite qDRIFT-Trotter channels are implemented as OpenQEvo methods."
+  ],
+  "implications": [
+    "When a few terms dominate lambda, flag a hybrid (deterministic dominant terms plus qDRIFT tail) as the better-founded choice than pure qdrift, and record that it is not yet executable.",
+    "Use the coefficient distribution (strength threshold, lambda_B relative to lambda) as a selection feature for future hybrid method metadata.",
+    "Until a hybrid is registered, compare pure qdrift against trotter_s1 / trotter_s2 at equal operation budgets, since the hybrid interpolates between them."
+  ],
+  "related_methods": [
+    "qdrift",
+    "trotter_s1",
+    "trotter_s2"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Ouyang2020_e/Ouyang2020_e.md",
+      "note": "Introduction and Section 3: active set of strongest terms with p_j = 1, linear ansatz p_j = c h_j on the inactive tail (Definition 3), interpolation from qDRIFT at low budgets to randomized first-order Trotter at high budgets, optimal active set growing with G, and roughly order-of-magnitude gains at intermediate budgets (Fig. 1, molecules with L >= 100000, t = 6000)."
+    },
+    {
+      "source": "../raw_data/Kiss2023_d/Kiss2023_d.md",
+      "note": "Section 3.3, Eqs. 36-41: composite channel bias with commutator terms plus the lambda_B qDRIFT term and the optimal N_B; Section 4.2: composite channels help when lambda_B is small or when expensive terms have small norms; Section 5: up to about 5x cost reduction against full Trotterization on a lattice EFT toy model when composite channels are combined with importance sampling."
+    }
+  ]
+}

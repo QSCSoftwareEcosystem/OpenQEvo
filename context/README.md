@@ -11,6 +11,8 @@ Raw source material lives under domain-specific `raw_data/` directories, for exa
 - `randomized_methods/raw_data/`
 - `interaction_picture/raw_data/`
 - `annealing/raw_data/`
+- `krylov_subspace/raw_data/`
+- `qdrift/raw_data/`
 - `software/raw_data/`
 
 This layer contains converted paper markdown and provenance notes. It should preserve source content with minimal interpretation.
@@ -28,6 +30,8 @@ Key extracted concepts live under domain-specific `key_points/` directories, for
 - `randomized_methods/key_points/`
 - `interaction_picture/key_points/`
 - `annealing/key_points/`
+- `krylov_subspace/key_points/`
+- `qdrift/key_points/`
 - `software/key_points/`
 
 This layer turns raw papers into compact, structured claims: concepts, applicability conditions, limitations, implications, related methods, and evidence links back to Layer 0.
@@ -43,6 +47,8 @@ directories, for example:
 - `randomized_methods/wiki/`
 - `interaction_picture/wiki/`
 - `annealing/wiki/`
+- `krylov_subspace/wiki/`
+- `qdrift/wiki/`
 - `software/wiki/`
 
 Wiki pages should cite Layer 1 key-point IDs as their evidence hooks. They
@@ -71,7 +77,8 @@ OpenQEvo owns quantum state and time-evolution strategies: product formulas,
 randomized evolution, interaction-picture evolution, annealing or adiabatic
 evolution, and exact reference evolution.
 
-OpenQEvo does not own full variational algorithm workflows such as VQE or
+OpenQEvo does not own imaginary-time or other non-unitary state-preparation
+methods such as QITE, nor full variational algorithm workflows such as VQE or
 ADAPT-VQE. Those workflows may consume OpenQEvo evolution primitives, but
 optimizer loops, ansatz growth, gradient measurement, and experiment
 orchestration belong outside this project.

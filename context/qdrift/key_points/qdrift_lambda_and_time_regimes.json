@@ -1,0 +1,44 @@
+{
+  "id": "qdrift-lambda-and-time-regimes",
+  "concept": "qDRIFT beats Trotter only when lambda is much smaller than Lambda*L and the evolution time is short enough",
+  "summary": "qDRIFT cost (lambda t)^2/epsilon removes the explicit term count L but hides it in lambda = sum_j |h_j|, which satisfies lambda <= Lambda L with Lambda = max_j |h_j|. In the worst case lambda = Lambda L (e.g. the 1D nearest-neighbour Heisenberg chain), qDRIFT scales as L^2 (Lambda t)^2/epsilon: better than first-order Trotter but asymptotically worse than higher-order Trotter. When long-range interactions give lambda << Lambda L, as in electronic-structure Hamiltonians, qDRIFT wins by large factors (306x to 1591x for propane, carbon dioxide and ethane at epsilon = 1e-3). Because qDRIFT is quadratic in t and 1/epsilon while higher-order Trotter approaches linear scaling in t, there is always a critical time beyond which Trotter is cheaper. For the molecules studied this crossover is near t = 1e7 to 1e8, at gate counts of 1e23 to 1e25.",
+  "applies_to": [
+    "method selection between qdrift and trotter_s1 / trotter_s2",
+    "electronic-structure and other long-range Hamiltonians",
+    "local lattice Hamiltonians with comparable term strengths",
+    "short-time evolution and phase-estimation time ranges"
+  ],
+  "limitations": [
+    "The comparisons use rigorous upper bounds; Campbell notes that empirical Trotter performance on small systems is much better than its bounds.",
+    "The crossover times and speed-up factors are specific to the molecules and precision used in the source.",
+    "Lattice Hamiltonians with Lieb-Robinson locality admit tighter Trotter analyses that are not included in the comparison."
+  ],
+  "implications": [
+    "Compute lambda and Lambda*L before recommending qdrift; if lambda is close to Lambda*L, prefer trotter_s2 or higher order.",
+    "Prefer qdrift for short times and moderate precision; for long times or high precision, benchmark against trotter_s2 at equal operation budgets.",
+    "Do not read the absence of L in the qDRIFT bound as independence from system size, since lambda can grow with the decomposition."
+  ],
+  "related_methods": [
+    "qdrift",
+    "trotter_s1",
+    "trotter_s2"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Campbell2019_a/Campbell2019_a.md",
+      "note": "Table I and the asymptotics comparison: lambda <= Lambda L, worst case lambda = Lambda L (1D Heisenberg), the lambda ~ Lambda sqrt(L) case, the quadratic dependence on Lambda t, and the existence of a critical t; Fig. 2 / Numerics: 306x-1591x speed-ups and a crossover near t = 1e7-1e8 at 1e23-1e25 gates."
+    },
+    {
+      "source": "../raw_data/Ouyang2020_e/Ouyang2020_e.md",
+      "note": "Section 2: Trotter-Suzuki has worse dependence on term count than qDRIFT but scales better with t and epsilon."
+    },
+    {
+      "source": "../raw_data/Kiss2023_d/Kiss2023_d.md",
+      "note": "Conclusions: because the qDRIFT part scales quadratically with simulation time, the scheme is best suited to relatively short evolution times."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_f/Piccinelli2026_f.md",
+      "note": "Sections II.B-C: error depends on the L1 norm rather than the number of terms; for molecular Hamiltonians lambda << N_terms * max|h_i|, so qDRIFT convergence is expected to be favorable."
+    }
+  ]
+}

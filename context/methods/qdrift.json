@@ -13,7 +13,8 @@
     "Requires enough samples for convergence of observables or state evolution",
     "Legacy matrix-term inputs produce dense outputs only",
     "Canonical Pauli inputs expose framework-neutral operations and reference circuits; hardware routing remains backend-specific",
-    "The standard bound applies to the expected quantum channel, not to every individual sampled trajectory"
+    "The standard bound applies to the expected quantum channel, not to every individual sampled trajectory",
+    "The 2(lambda * t)^2/N bound assumes sampling proportional to |h_j|; legacy custom term_weights fall under the importance-sampling bias analysis instead"
   ],
   "parameters": {
     "samples": {

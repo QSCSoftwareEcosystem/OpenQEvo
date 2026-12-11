@@ -1,10 +1,10 @@
 # Interaction-Picture Evolution
 
-This wiki collection will cover interaction-picture and QIT-style quantum evolution strategies.
+This wiki collection covers interaction-picture quantum evolution strategies.
 
 ## Current status
 
-No native interaction-picture evolution method is implemented in OpenQEvo yet. Existing trotterization context already flags these methods as literature-supported alternatives when direct Trotter depth is impractical.
+OpenQEvo implements `interaction_picture`, an experimental dense midpoint reference for a split H = H0 + V. By default the diagonal I/Z terms form H0; callers can choose `reference_term_indices`. It provides no circuit, LCU, or asymptotic resource model. Trotterization context flags interaction-picture methods as alternatives when direct Trotter depth is impractical (`interaction-picture-split-hamiltonian`).
 
 ## Scope
 

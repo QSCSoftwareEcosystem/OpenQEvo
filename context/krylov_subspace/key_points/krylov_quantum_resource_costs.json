@@ -1,0 +1,44 @@
+{
+  "id": "krylov-quantum-resource-costs",
+  "concept": "Quantum Krylov methods trade circuit depth, ancilla use, and measurement count",
+  "summary": "Real-time quantum Krylov methods typically estimate off-diagonal matrix elements with Hadamard-test circuits that need an ancilla and controlled multi-qubit unitaries, and Hamiltonian-based generalized eigenproblems need O(L M^2) calls for L Hamiltonian terms and subspace size M. Unitary-form problems reduce this to O(M) calls, and symmetry-based multi-fidelity estimation can avoid the Hadamard test. Time-evolution circuits are often too deep: even one first-order Trotter step can be too deep for chemistry Hamiltonians, motivating qDRIFT compilation (SqDRIFT) or residue-based compact subspaces (QDavidson). QKUD needs about four times the measurements of QRTE at the same depth.",
+  "applies_to": [
+    "resource estimation for quantum Krylov eigensolvers",
+    "comparing Trotter and qDRIFT as basis-generation subroutines"
+  ],
+  "limitations": [
+    "Costs are reported for eigenvalue estimation pipelines, not for time propagation.",
+    "Several counts are asymptotic or benchmark-specific (for example ~1e10 total shots for C2H4 in Tkachenko2024_g)."
+  ],
+  "implications": [
+    "OpenQEvo krylov reports no circuit or gate-count resources, so these costs cannot be compared to it; resource questions about quantum Krylov fall outside current OpenQEvo outputs.",
+    "For hardware-oriented requests needing real-time evolution circuits, route to trotter_s1, trotter_s2, or qdrift rather than krylov."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "qdrift"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Cortes2022_b/Cortes2022_b.md",
+      "note": "Identifies Hadamard-test ancilla and controlled-unitary overhead and O(LM^2) call scaling, and proposes multi-fidelity estimation and unitary-form problems needing O(M) calls."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_d/Piccinelli2026_d.md",
+      "note": "States a single first-order Trotter step can be too deep for chemistry Hamiltonians on current hardware and uses qDRIFT compilation to shorten circuits while keeping convergence guarantees."
+    },
+    {
+      "source": "../raw_data/Tkachenko2024_g/Tkachenko2024_g.md",
+      "note": "Gives shot-count scalings for Hamiltonian and overlap matrix elements and reports QDavidson reaching QLanczos accuracy with much shallower circuits."
+    },
+    {
+      "source": "../raw_data/Asthana2026_a/Asthana2026_a.md",
+      "note": "States QKUD has no worse asymptotic shot, depth, or qubit scaling than QRTE-type methods, with about four times the measurements of QRTE at equal depth."
+    },
+    {
+      "source": "../raw_data/Stair2020_e/Stair2020_e.md",
+      "note": "Uses a modified Hadamard test with an ancilla for off-diagonal elements and a Trotterized real-time propagator, finding Trotter numbers m = 4-8 adequate for chemical accuracy."
+    }
+  ]
+}

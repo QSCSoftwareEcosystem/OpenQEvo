@@ -1,0 +1,35 @@
+{
+  "id": "krylov-time-propagation-spreading",
+  "concept": "Krylov time propagation maps evolution to spreading on a tridiagonal chain, so the needed dimension grows with propagation time",
+  "summary": "For a time-independent Hamiltonian the evolved state lies in the Krylov space span{H^k |psi(0)>}; Lanczos orthonormalization tridiagonalizes H, and time evolution becomes single-particle hopping on a one-dimensional Krylov chain with hopping amplitudes b_k (the off-diagonal Lanczos coefficients). The probability weight beyond the first n+1 Krylov vectors obeys a propagation limit: for t-independent b_n and n >> 1, Theta_n(t) <= exp[-(n+1) ln((n+1)/(v t))], with v the geometric mean of b_1..b_{n+1}. A Krylov dimension that comfortably exceeds v t therefore captures the evolved state with super-exponentially small leakage, while a dimension below v t cannot.",
+  "applies_to": [
+    "Lanczos-Krylov approximation of exp(-iHt)|psi> for time-independent Hermitian Hamiltonians",
+    "choosing the Krylov dimension for a given evolution time",
+    "classical dense or sparse reference propagation"
+  ],
+  "limitations": [
+    "The cited bound is stated for the fraction of the evolved state outside the first n+1 Krylov vectors, not as an explicit norm error bound for a truncated Lanczos propagator; no paper in this collection gives such a bound for a classical Lanczos propagator.",
+    "The speed v depends on the Lanczos coefficients of the specific Hamiltonian and initial state, which are not known before running the recursion.",
+    "Time-dependent generators require a modified Krylov construction (H(t) - i d/dt, or an Arnoldi variant for discrete steps); the standard Krylov chain does not carry over directly.",
+    "Only Takahashi2024_f in this collection addresses Krylov propagation of a state in time; the other six papers use Krylov spaces for eigenvalue problems."
+  ],
+  "implications": [
+    "For OpenQEvo's dense krylov reference, accuracy at fixed krylov_dim degrades as t grows; long times need either a larger krylov_dim or splitting t into shorter steps (step splitting is not implemented in OpenQEvo's krylov method).",
+    "Treat krylov_dim well above the spreading scale v t as the favourable regime; when the Hilbert-space dimension is at or below krylov_dim, the Krylov space is the full space and the cap in OpenQEvo makes the result exact up to Lanczos breakdown and floating point.",
+    "Compare against the exact method when choosing krylov_dim, since the propagation limit is not a computable a-priori error bound."
+  ],
+  "related_methods": [
+    "krylov",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Takahashi2024_f/Takahashi2024_f.md",
+      "note": "Defines the Krylov space of a time-independent Hamiltonian, Lanczos tridiagonalization, the one-dimensional hopping picture of state evolution, spread complexity, and the propagation limit Theta_n(t) <= exp[-(n+1) ln((n+1)/vt)] with speed v from the Lanczos coefficients; extends the construction to time-dependent and discrete-step (Arnoldi) evolutions."
+    },
+    {
+      "source": "../raw_data/Motta2020_c/Motta2020_c.md",
+      "note": "Describes the classical Lanczos iteration as building H in the Krylov space {|Phi>, H|Phi>, H^2|Phi>, ...} and notes that in physical simulations only tens of Lanczos iterations are often needed."
+    }
+  ]
+}

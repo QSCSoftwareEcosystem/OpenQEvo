@@ -11,11 +11,11 @@
   "limitations": [
     "Annealing targets optimization or ground-state preparation rather than generic unitary time evolution.",
     "Hardware and schedule constraints matter strongly.",
-    "OpenQEvo needs a project-scope decision before implementing annealing as a native method."
+    "OpenQEvo implements annealing only as an experimental dense linear-schedule reference, not as a hardware annealing workflow."
   ],
   "implications": [
-    "Do not force annealing into the current terms/t execution helper.",
-    "Represent annealing recommendations as planned or non-executable until a schedule API exists.",
+    "Pass the target as terms, the driver as initial_hamiltonian (default -sum_i X_i), and the schedule resolution as steps.",
+    "Represent non-linear schedules, open-system effects, and hardware annealing as non-executable.",
     "Separate annealing primitives from full optimization workflow ownership."
   ],
   "related_methods": [

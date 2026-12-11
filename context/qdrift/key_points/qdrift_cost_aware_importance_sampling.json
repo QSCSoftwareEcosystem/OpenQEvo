@@ -1,0 +1,34 @@
+{
+  "id": "qdrift-cost-aware-importance-sampling",
+  "concept": "Sampling qDRIFT terms from a cost-weighted distribution lowers total gate cost at the price of more samples and experiments",
+  "summary": "qDRIFT can sample from any distribution q(j) if each sampled step is rescaled to tau_j = t h_j / (N q_j), which keeps the channel correct to first order. The bias bound becomes t^2 lambda^2 (1 + E_p[w]) / N with w = p/q. Since E_p[w] >= 1, plain h_j/lambda sampling always needs the fewest samples. With q_c(j) = h_j / (C_j lambda_c), where C_j is the hardware cost of term j (e.g. CNOT count), the expected total cost N E_q[C] is guaranteed not to exceed that of standard qDRIFT. The number of experiments M grows by a factor that does not depend on t. In a lattice EFT toy model, importance sampling halved cost against plain qDRIFT. Piccinelli et al. likewise suggest biasing term selection toward hardware-friendly terms, and report that the choice of term partition and orbital basis strongly changes qDRIFT circuit depth.",
+  "applies_to": [
+    "Hamiltonians whose terms have very different gate costs",
+    "NISQ CNOT-limited execution",
+    "fermionic Hamiltonians where Jordan-Wigner string length varies by term",
+    "choosing how a Hamiltonian is partitioned into sampled terms"
+  ],
+  "limitations": [
+    "The guarantee concerns expected cost; it raises the required N and the number of experiments M.",
+    "For T-count cost models the cost depends on the rotation angle and thus on q(j) itself, so the simple q_c construction does not directly apply.",
+    "In Piccinelli et al., localized orbitals gave about 4x shallower circuits but slower energy convergence, so lower depth per circuit did not mean a better result."
+  ],
+  "implications": [
+    "OpenQEvo's canonical PauliHamiltonian path always samples proportionally to |coefficient| and rejects custom term_weights, so cost-aware sampling is not available for Pauli inputs.",
+    "The legacy dense matrix-term path accepts term_weights and rescales each step by 1/q_j, which matches the importance-sampled step form. Its error is then governed by the (1 + E_p[w]) bias, not by the standard 2(lambda t)^2/N bound quoted in the method metadata.",
+    "Record the term partition (Pauli versus fermionic excitation terms) as part of qDRIFT provenance, since it changes lambda, circuit depth and symmetry preservation."
+  ],
+  "related_methods": [
+    "qdrift"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Kiss2023_d/Kiss2023_d.md",
+      "note": "Eqs. 20-21 (tau_j = t h_j/(N q_j)); Theorem 1 / Eq. 24 (N_q >= N_p); Eq. 50 cost-weighted q_c; Corollary 3 and Theorems 4-5 (expected-cost reduction, M increase in Eq. 54); Section 4.1 T-count caveat; Table 2 and Section 5 (factor-two reduction versus plain qDRIFT)."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_f/Piccinelli2026_f.md",
+      "note": "Section III.A: sampling fermionic excitation terms rather than Pauli strings preserves particle number and allows mapping optimisation; Section IV.A: localized orbitals give about 4x shallower circuits but slower convergence; Conclusions: biasing term selection toward hardware-friendly terms."
+    }
+  ]
+}
