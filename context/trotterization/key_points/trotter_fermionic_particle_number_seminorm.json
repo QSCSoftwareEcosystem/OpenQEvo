@@ -1,0 +1,54 @@
+{
+  "id": "trotter-fermionic-particle-number-seminorm",
+  "concept": "With a fixed electron number, the Trotter error is set by eta, not by the number of orbitals",
+  "summary": "Su, Huang and Campbell bound Trotter error for H = T + V = sum_{j,k} tau_{j,k} A_j^dag A_k + sum_{l,m} nu_{l,m} N_l N_m on n spin orbitals. They use a pth-order formula on the two-term split and measure error in the fermionic eta-seminorm ||X||_eta = max over eta-electron states |<phi_eta|X|psi_eta>|. Theorem 1 gives ||S_p(t) - e^{-itH}||_eta = O((||tau|| + ||nu||_max eta)^{p-1} ||tau|| ||nu||_max eta^2 t^{p+1}), and for d-sparse interactions O((||tau||_max + ||nu||_max)^{p-1} ||tau||_max ||nu||_max d^{p+1} eta t^{p+1}). Neither bound depends explicitly on n. For number-preserving X, the seminorm equals the spectral norm projected onto the eta-electron subspace, ||X Pi_eta|| (Proposition 5). The maximum expectation value is within a factor of 2 of it (Proposition 6). Theorem 2 constructs Hamiltonians that nearly saturate the bounds. Up to the triangle inequality, the general bound overestimates by at most a factor n*eta and the sparse bound by at most eta. Applications: for plane-wave electronic structure with constant density eta = O(omega), r = O((n^{2/3}/eta^{2/3} + n^{1/3} eta^{2/3}) n^{1/(3p)} eta^{2/(3p)} t^{1+1/p} / epsilon^{1/p}), and with large p the gate count is (n^{5/3}/eta^{2/3} + n^{4/3} eta^{2/3}) n^{o(1)}. For the Fermi-Hubbard model with constant s, v and lattice dimension, r = O(eta^{1/p}) and the gate count is O(n eta^{1/p}) at constant time and accuracy. These improve on the full spectral-norm analysis when eta is much smaller than n.",
+  "applies_to": [
+    "number-conserving interacting-electron Hamiltonians of the form T + V (hopping plus density-density)",
+    "plane-wave-basis electronic structure and Fermi-Hubbard lattice models",
+    "initial states with a known, fixed electron number eta, usually eta much smaller than n",
+    "two-term T/V splits where e^{-itT} is implemented by diagonalization (Givens rotations or FFFT)"
+  ],
+  "limitations": [
+    "The analysis covers the two-term split H = T + V and pth-order formulas on that split. OpenQEvo's Pauli input exponentiates individual Jordan-Wigner Pauli strings, which is a different decomposition that the paper does not analyze. The only OpenQEvo route to the T/V split is matrix_terms = [T, V], which returns a dense unitary for small systems only.",
+    "Molecular-basis Hamiltonians with general two-body terms h_{jklm} A_j^dag A_k A_l^dag A_m are not covered. The paper says its approach is not directly applicable there (Sec. 7).",
+    "The n^{o(1)} gate counts require large p. The paper warns that the prefactor can be unrealistically large, for example a 5^p factor for Suzuki formulas (Sec. 6.1, footnote). For OpenQEvo's p = 1 and p = 2, only the eta-scaling of the prefactor carries over, not the asymptotic exponents.",
+    "The bounds are asymptotic, with unevaluated constants. The seminorm bound holds only if the state stays in the eta-electron sector, so it does not apply if the input state or noise breaks number conservation."
+  ],
+  "implications": [
+    "Error metric matters. The full spectral norm is at least ||X Pi_eta||, so OpenQEvo's dense-unitary comparisons against exact over the whole Hilbert space can overstate the Trotter error that matters for a fixed-electron-number simulation. When the user's state has fixed particle number, a recommender should ask for eta and, for small systems, compare against exact evolution projected onto that sector.",
+    "For fermionic lattice and plane-wave problems at low filling, the needed step count for trotter_s1 or trotter_s2 can be much smaller than spectral-norm commutator bounds suggest. Treat full spectral-norm step estimates as conservative.",
+    "This result does not justify Trotter recommendations for molecular-orbital chemistry Hamiltonians. Keep quantum-chemistry-trotter-cautions in force there."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2012.09194/source.json",
+      "locator": "Sec. 1.2 (sec:intro_electron), Theorem 1 (Fermionic seminorm of Trotter error), Eqs. (general_bound), (sparse_bound), (fermionic_seminorm_def); Theorem 2 (Tightness), Eqs. (tightness_general), (tightness_sparse), with the paragraph after it",
+      "note": "Main eta-seminorm bounds for general and d-sparse interactions, and the near-saturating constructions with overestimates of at most n*eta and eta."
+    },
+    {
+      "source": "../raw_data/arxiv_2012.09194/source.json",
+      "locator": "Sec. 2.3 (sec:prelim_seminorm), Proposition 4 (Seminorm properties), Proposition 5 (Fermionic seminorm as a projected spectral norm), Proposition 6 (Transition amplitude and expectation), Eq. (pf2k_eta)",
+      "note": "Definition and properties of the error metric: it equals the projected spectral norm and is within a factor of 2 of the maximum expectation value."
+    },
+    {
+      "source": "../raw_data/arxiv_2012.09194/source.json",
+      "locator": "Sec. 6.1 (sec:app_plane_wave) and Sec. 6.2 (sec:app_hubbard); Table 1 (tab:result_summary)",
+      "note": "Plane-wave step count and gate count, the large-p prefactor caveat (5^p for Suzuki), and the Fermi-Hubbard r = O(eta^{1/p}) and g = O(n eta^{1/p})."
+    },
+    {
+      "source": "../raw_data/arxiv_2012.09194/source.json",
+      "locator": "Sec. 7 (sec:discuss), second and fourth paragraphs",
+      "note": "Existing numerics mostly used second-order Suzuki. The method does not directly extend to molecular-basis two-body Hamiltonians."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 6 (sec:discussion), seventh paragraph ('Several other questions...')",
+      "note": "Childs et al. note that the spectral-norm error bound is overly pessimistic for low-energy initial states and suggest changing the error metric."
+    }
+  ]
+}

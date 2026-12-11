@@ -15,7 +15,10 @@ Raw source material lives under domain-specific `raw_data/` directories, for exa
 - `qdrift/raw_data/`
 - `software/raw_data/`
 
-This layer contains converted paper markdown and provenance notes. It should preserve source content with minimal interpretation.
+This layer contains converted paper markdown and provenance notes.
+New papers are ingested with `scripts/ingest_paper.py`, which commits only
+`source.json` metadata and keeps the full text local; see
+[`INGESTING.md`](INGESTING.md). It should preserve source content with minimal interpretation.
 Converted paper markdown may retain PDF extraction artifacts such as two-column ordering, broken equations, and spacing noise. That is acceptable for Layer 0 when the core claims, terminology, tables, and provenance remain searchable. Human-readable synthesis belongs in Layer 1 key points and the wiki surface, not in `raw_data/`.
 
 Software raw data stores converted or source-derived documentation for adapter

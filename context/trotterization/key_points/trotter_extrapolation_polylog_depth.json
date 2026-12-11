@@ -1,0 +1,62 @@
+{
+  "id": "trotter-extrapolation-polylog-depth",
+  "concept": "Richardson extrapolation or polynomial interpolation over Trotter step size gives polylog(1/epsilon) circuit depth for time-evolved expectation values",
+  "summary": "Watson and Watkins prove that estimating <O(T)> to relative error epsilon (|<O(T)> - O_est| <= epsilon ||O||) with a p-th-order product formula, varying the step size s = 1/r over m = O(log(1/epsilon)) integer step counts and extrapolating to s = 0, needs maximum circuit depth O~((lambda T)^{1+1/p} polylog(1/epsilon)) and total gate cost O~((lambda T)^{1+1/p}/epsilon^2 polylog(1/epsilon)) with incoherent (shot-based) measurement, or depth and total cost O~((lambda T)^{1+1/p}/epsilon polylog(1/epsilon)) with coherent iterative amplitude estimation; O~ hides log log factors and lambda <= 4 sum_gamma ||H_gamma|| is a nested-commutator quantity. Without extrapolation the incoherent depth is O~((alpha_comm^{(p+1)})^{1/p} T^{1+1/p}/epsilon^{1/p}), so the improvement is exponential in precision at the same time scaling. For Richardson with symmetric formulas, max_k r_k = O((a_max Upsilon lambda T)^{1+1/p} log(1/epsilon)) (Corollary 'Asymptotic Trotter Costs'). The 1/epsilon or 1/epsilon^2 factor comes from measurement, not time evolution. The resource analysis fully neglects physical errors such as gate imperfections or decoherence.",
+  "applies_to": [
+    "time-evolved expectation values <O(T)> of time-independent Hamiltonians",
+    "staged p-th-order product formulas, with the Richardson corollary stated for symmetric formulas",
+    "depth-limited devices where shot-based measurement is acceptable",
+    "estimating many local observables from the same runs via classical shadows (extra O(log(M/delta)) cost)"
+  ],
+  "limitations": [
+    "Bounds are for expectation values, not states or unitaries; final precision is limited by the per-point measurement error amplified by ||b||_1 (Richardson) or the Lebesgue constant (polynomial interpolation), and the numerics show neither method improves beyond the measurement error of the extrapolated data.",
+    "Physical noise is excluded from the analysis; the polylog depth claim assumes noiseless circuits.",
+    "lambda and the prefactor require nested-commutator expressions that the authors describe as likely extremely expensive to compute; lambda <= 4 sum_gamma ||H_gamma|| is a loose fallback.",
+    "Polynomial interpolation samples s in [-w, w] (positive and negative s) at the inverse integers nearest the Chebyshev nodes, and costs an extra log^2(1/epsilon) factor in max depth versus Richardson.",
+    "Internal inconsistencies in the paper as written: the incoherent Richardson theorem states m = O(1/epsilon) while Theorem 1 and the corollary use m = O(log(1/epsilon)); lambda is bounded by 4 sum ||H_gamma|| in Theorem 1 and the incoherent theorem but by sum ||H_gamma|| in the coherent and polynomial theorems.",
+    "OpenQEvo has no built-in extrapolation, observable estimator, amplitude estimation, or classical-shadow routine."
+  ],
+  "implications": [
+    "Recommend step-size extrapolation as an external post-processing layer when the target is an observable (not a state), the depth budget is the binding constraint, and extra circuit executions are affordable.",
+    "In OpenQEvo, the Richardson variant can be implemented faithfully with trotter_s2 (symmetric, p = 2): run it at the integer step counts r_k of Eq. (Step_Size), compute <O> externally for each, and combine with the eta = 2 weights of Eq. (exact_b); no fractional Trotter steps are needed.",
+    "With trotter_s1 the paper's Richardson guarantee is not established: the well-conditioning lemma assumes an even function of s and the corollary assumes a symmetric formula; an external fit over trotter_s1 step counts is a heuristic, not the analysed algorithm.",
+    "Derived, not stated in the paper: for a symmetric formula S_2(-s) = S_2(s)^{-1}, so the sampled observable is even in s and a negative-s node gives the same value as the matching positive-s node; trotter_s2 runs at positive integer steps therefore cover the paper's nodes. For trotter_s1, negative s corresponds to the reversed term order, which callers can reproduce by reversing the term list.",
+    "On noisy hardware this result alone does not justify the depth reduction; physical noise must be handled separately (see trotter-step-extrapolation-observables)."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Abstract; Sec. 3, Theorem 'Trotter Extrapolation Resource Counts (Informal)' and Table 'Resource_Costs_Regular_Trotter'",
+      "note": "States m = O(log(1/epsilon)), the incoherent and coherent depth and gate-cost scalings with lambda <= 4 sum ||H_gamma||, the no-extrapolation comparison, and that the 1/epsilon or 1/epsilon^2 factor comes from measurement."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 5.1, Lemma 'Sufficient Trotter Depth' and Corollary 'Asymptotic Trotter Costs'",
+      "note": "Minimum step count r_1 in short- and long-time regimes and max_k r_k = O((a_max Upsilon lambda T)^{1+1/p} log(1/epsilon)) for symmetric formulas with m = p ceil(log(1/epsilon))."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 5.2 (Resource Estimates for Richardson Extrapolation), Eq. (Error_Decomposition) and the incoherent and coherent resource theorems",
+      "note": "Error splits into interpolation error plus ||b||_1 times data error; physical errors are fully neglected; D_max and C_Trot statements."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 2.3.2 (Polynomial Interpolation) and Sec. 6.2, Theorem 'Resource Costs for Polynomial Interpolation'",
+      "note": "Sampling on [-w, w] including negative s; Lebesgue-constant robustness; max steps O((a_max Upsilon lambda T)^{1+1/p} log^3(1/epsilon) loglog(1/epsilon)) at inverse integers nearest Chebyshev nodes."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 7 (Numerical Demonstrations), Fig. 'Fixed_Time_Change_Degree'",
+      "note": "6-qubit Heisenberg chain with p = 2: extrapolation drastically reduces error at fixed maximum depth, but is limited by a 1e-6 per-point measurement error."
+    },
+    {
+      "source": "../raw_data/arxiv_2408.14385/source.json",
+      "locator": "Sec. 9 (Discussion and Conclusions), paragraph 'More Tractable Expressions for Commutator Scaling'",
+      "note": "Commutator-scaling prefactors are likely extremely expensive to compute."
+    }
+  ]
+}

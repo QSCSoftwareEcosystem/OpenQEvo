@@ -33,13 +33,16 @@
         "parameters": {}
       },
       "avoid": [
-        "Presenting exact evolution as a scalable quantum algorithm"
+        "Presenting exact evolution as a scalable quantum algorithm",
+        "Reporting full-Hilbert-space error as the Trotter error of a fixed-particle-number fermionic simulation without the error projected onto that sector"
       ],
       "rationale": [
         "Exact evolution is appropriate as a classical reference and avoids product-formula error."
       ],
       "key_points": [
-        "trotter-error-commutator-scaling"
+        "trotter-error-commutator-scaling",
+        "trotter-fermionic-particle-number-seminorm",
+        "trotter-local-observable-step-threshold"
       ]
     },
     {
@@ -58,14 +61,20 @@
         }
       },
       "avoid": [
-        "Using a single unvalidated step count for final accuracy claims"
+        "Using a single unvalidated step count for final accuracy claims",
+        "Sizing steps from a 1-norm or triangle-inequality bound when terms nearly commute or split into two commuting groups; sweep steps empirically instead",
+        "Citing high-order asymptotic gate counts as achievable with first- or second-order formulas"
       ],
       "rationale": [
         "First-order Trotterization has the lowest per-step circuit cost but slower convergence."
       ],
       "key_points": [
         "trotter-order-depth-tradeoff",
-        "trotter-error-commutator-scaling"
+        "trotter-error-commutator-scaling",
+        "trotter-low-order-commutator-bounds",
+        "trotter-commutator-vs-one-norm-regimes",
+        "trotter-pf1-destructive-interference",
+        "trotter-local-observable-step-threshold"
       ]
     },
     {
@@ -80,18 +89,59 @@
         "method": "trotter_s2",
         "confidence": "medium",
         "parameters": {
-          "steps": "sweep until observable or state error converges"
+          "steps": "sweep until the task's error (observable, state, or unitary) converges; state which error the step count controls"
         }
       },
       "avoid": [
-        "Assuming second order is enough for strongly non-commuting dense Hamiltonians"
+        "Assuming second order is enough for strongly non-commuting dense Hamiltonians",
+        "Transferring a step count validated on random or typical inputs to a structured input (ground state, |0...0>) without a direct check",
+        "Large simulation-time-to-error ratios (fault-tolerant chemistry); optimized high-order formulas are the literature optimum there but not executable in OpenQEvo, so trotter_s2 is a fallback",
+        "Equating higher-order Trotter with fractal Suzuki recursions in cost comparisons"
       ],
       "rationale": [
         "Second-order symmetric product formulas reduce leading error terms at higher per-step cost."
       ],
       "key_points": [
         "trotter-order-depth-tradeoff",
-        "trotter-error-commutator-scaling"
+        "trotter-error-commutator-scaling",
+        "trotter-low-order-commutator-bounds",
+        "trotter-random-input-average-error",
+        "trotter-typical-input-concentration",
+        "trotter-order-threshold-t-over-epsilon",
+        "trotter-optimized-high-order-formulas",
+        "trotter-multiproduct-classical-combination"
+      ]
+    },
+    {
+      "id": "depth-limited-observable-use-s2-with-external-extrapolation",
+      "when": [
+        "goal is a time-evolved expectation value, not a state or unitary",
+        "depth budget is strict",
+        "extra circuit runs and shots are affordable",
+        "Hamiltonian is time independent"
+      ],
+      "recommendation": {
+        "method": "trotter_s2",
+        "confidence": "low",
+        "parameters": {
+          "steps": "run at several well-conditioned integer step counts and combine the observables externally by Richardson extrapolation"
+        }
+      },
+      "avoid": [
+        "Presenting extrapolation as a built-in OpenQEvo method",
+        "Extrapolating states or unitaries instead of expectation values",
+        "Step extrapolation on noisy hardware without physical-noise mitigation",
+        "Evenly spaced step counts without checking the one-norm of the extrapolation weights",
+        "Claiming the polylogarithmic-depth guarantee for extrapolated trotter_s1 results; the analysis assumes a symmetric formula"
+      ],
+      "rationale": [
+        "Richardson extrapolation of observables over step size reduces Trotter error without deeper circuits; for symmetric formulas it reaches polylogarithmic depth in the precision in noiseless analysis.",
+        "OpenQEvo provides the trotter_s2 runs; the user performs the extrapolation."
+      ],
+      "key_points": [
+        "trotter-step-extrapolation-observables",
+        "trotter-extrapolation-polylog-depth",
+        "trotter-extrapolation-conditioning"
       ]
     },
     {
@@ -116,7 +166,8 @@
         "Assuming term-count independence removes dependence on total Hamiltonian weight",
         "Adding seeds to remove the systematic error set by the per-trajectory sample count",
         "Term strengths are comparable (lambda close to the largest coefficient times the term count), or long evolution times or high precision are required; higher-order Trotter is cheaper there",
-        "A few terms dominate lambda; a deterministic split of those terms is better founded but not executable in OpenQEvo"
+        "A few terms dominate lambda; a deterministic split of those terms is better founded but not executable in OpenQEvo",
+        "Geometrically local or nearly commuting Hamiltonians; commutator scaling makes trotter_s1 or trotter_s2 cheaper there"
       ],
       "rationale": [
         "qDRIFT samples terms according to weights and can avoid deterministic traversal over every Hamiltonian term, making it a useful executable randomized baseline for large-term Hamiltonians."
@@ -127,7 +178,8 @@
         "qdrift-lambda-and-time-regimes",
         "qdrift-sample-and-ensemble-sizing",
         "qdrift-channel-vs-trajectory-error",
-        "qdrift-hybrid-deterministic-partition"
+        "qdrift-hybrid-deterministic-partition",
+        "trotter-commutator-vs-one-norm-regimes"
       ]
     },
     {
@@ -146,14 +198,17 @@
       },
       "avoid": [
         "Blind low-order Trotter recommendations",
-        "Ignoring orbital localization and decomposition order"
+        "Ignoring orbital localization and decomposition order",
+        "Applying fixed-electron-number (T + V) step estimates to molecular-orbital Hamiltonians with general two-body terms"
       ],
       "rationale": [
         "Quantum chemistry applications can expose size-consistency and orbital-invariance issues under Trotterization."
       ],
       "key_points": [
         "quantum-chemistry-trotter-cautions",
-        "trotter-error-commutator-scaling"
+        "trotter-error-commutator-scaling",
+        "trotter-fermionic-particle-number-seminorm",
+        "trotter-order-threshold-t-over-epsilon"
       ]
     },
     {

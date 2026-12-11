@@ -1,0 +1,16 @@
+{
+  "arxiv_id": "1806.11123v4",
+  "title": "Quantum localization bounds Trotter errors in digital quantum simulation",
+  "authors": [
+    "Markus Heyl",
+    "Philipp Hauke",
+    "Peter Zoller"
+  ],
+  "published": "2018-06-28T18:00:05Z",
+  "doi": "10.1126/sciadv.aau8342",
+  "journal_ref": "Science Advances 5, eaau8342 (2019)",
+  "abs_url": "http://arxiv.org/abs/1806.11123v4",
+  "fulltext": "fulltext.tex",
+  "sha256": "9050935eeaba4bc6e56ba1f16acfe62afbb1267a9e8cf030f8fcede7ce253d79",
+  "retrieved": "2026-12-10"
+}

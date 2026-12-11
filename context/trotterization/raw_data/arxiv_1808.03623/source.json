@@ -1,0 +1,18 @@
+{
+  "arxiv_id": "1808.03623v1",
+  "title": "Mitigating algorithmic errors in Hamiltonian simulation",
+  "authors": [
+    "Suguru Endo",
+    "Qi Zhao",
+    "Ying Li",
+    "Simon Benjamin",
+    "Xiao Yuan"
+  ],
+  "published": "2018-08-10T16:59:51Z",
+  "doi": "10.1103/PhysRevA.99.012334",
+  "journal_ref": "Phys. Rev. A 99, 012334 (2019)",
+  "abs_url": "http://arxiv.org/abs/1808.03623v1",
+  "fulltext": "fulltext.tex",
+  "sha256": "4f13cd2a3fe1e168a9df470232e2edbdd74002d69986648fe44fe597d9b26218",
+  "retrieved": "2026-12-10"
+}

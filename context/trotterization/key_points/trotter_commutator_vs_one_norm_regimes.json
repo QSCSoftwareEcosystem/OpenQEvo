@@ -1,0 +1,50 @@
+{
+  "id": "trotter-commutator-vs-one-norm-regimes",
+  "concept": "When commutator scaling beats 1-norm scaling, and how it depends on locality",
+  "summary": "Childs et al. compare two step-count bounds for a pth-order formula with anti-Hermitian (physical) terms. The 1-norm bound (Corollary 7) needs r = O((sum_gamma ||H_gamma|| t)^{1+1/p} / epsilon^{1/p}). The commutator bound (Corollary 12) needs r = O(alpha_comm^{1/p} t^{1+1/p} / epsilon^{1/p}), with alpha_comm = sum_{gamma_1..gamma_{p+1}} ||[H_{gamma_{p+1}}, ... [H_{gamma_2}, H_{gamma_1}]]||. The commutator bound reduces to the worst-case bound under the triangle inequality and is never worse asymptotically. It is much better when terms commute or nearly commute: if all terms commute, the error is zero while the 1-norm bound can be arbitrarily large. For n-qubit k-local H, alpha_comm = O(|||H|||_1^p ||H||_1), where |||H|||_1 is the induced 1-norm (the largest total norm of terms touching one qubit), with |||H|||_1 <= ||H||_1. This gives r = O(|||H|||_1 ||H||_1^{1/p} t^{1+1/p} / epsilon^{1/p}). For d-dimensional 1/x^alpha interactions, |||H|||_1 = O(n^{1-alpha/d}), O(log n) or O(1), while ||H||_1 = O(n^{2-alpha/d}), O(n log n) or O(n), for alpha < d, alpha = d and alpha > d respectively. For plane-wave electronic structure split as T and U+V (each internally commuting), alpha_comm = O(n^{p+1}), so r = O((nt)^{1+1/p} / epsilon^{1/p}). The headline gate counts, such as n^{2+o(1)} t^{1+o(1)} for electronic structure, (nt)^{1+d/(alpha-d)+o(1)} for alpha > 2d, and (nt)^{1+o(1)} for quasilocal interactions, assume the order p is chosen sufficiently large. The paper does not evaluate the constant prefactor of Theorem 11 and says it is likely loose in practice.",
+  "applies_to": [
+    "k-local qubit Hamiltonians, including nearest-neighbor, power-law and quasilocal lattice models",
+    "second-quantized plane-wave electronic structure with a kinetic and potential split",
+    "clustered Hamiltonians simulated with an intra-party/inter-party split",
+    "time-independent Hamiltonians and real-time evolution with spectral-norm error"
+  ],
+  "limitations": [
+    "The asymptotic advantages (o(1) exponents, near-optimal lattice and electronic-structure scaling) require high-order formulas. Suzuki formulas of order 2k have 2*5^(k-1) stages. OpenQEvo implements only p = 1 and p = 2, so it gets the commutator prefactor but not the near-linear time scaling.",
+    "Theorem 11 is asymptotic, and its constant is not evaluated. For concrete step counts, use the explicit low-order bounds (trotter-low-order-commutator-bounds) or the representation of Theorem 10.",
+    "The electronic-structure result assumes the plane-wave dual basis and a split into T and U+V. Each part is diagonal in the plane-wave or plane-wave dual basis and is implemented by FFFT and diagonal circuits, and alpha_comm is computed over H_gamma in {T, U, V}. Splitting into individual Jordan-Wigner Pauli strings is a different decomposition and is not what the paper analyzes.",
+    "The theorem covers time-independent H only. The paper leaves time-dependent extensions to future work."
+  ],
+  "implications": [
+    "Substituting p = 1 and p = 2 into the paper's k-local formula gives the following. trotter_s1: r = O(|||H|||_1 ||H||_1 t^2 / epsilon) versus the 1-norm r = O(||H||_1^2 t^2 / epsilon). trotter_s2: r = O(|||H|||_1 ||H||_1^{1/2} t^{3/2} / epsilon^{1/2}) versus O((||H||_1 t)^{3/2} / epsilon^{1/2}). The gain is the ratio ||H||_1 / |||H|||_1, which is large when each qubit touches few or weak terms (local, or power-law with alpha > d) and is about 1 for all-to-all Hamiltonians with comparable weights.",
+    "Childs et al. describe the commutator advantage as a feature that does not seem to hold for other simulation algorithms. Their citation list includes LCU and qubitization methods and Campbell's qDRIFT paper (bibitem Campbell18, PRL 123, 070503). OpenQEvo's qdrift cost depends on the total weight (see the qdrift key points), so for local or nearly commuting Hamiltonians prefer trotter_s1 or trotter_s2 over qdrift. For dense, non-commuting term sets with induced 1-norm comparable to the 1-norm, the commutator advantage disappears.",
+    "A recommender can use the ratio ||H||_1 / |||H|||_1, computable from Pauli coefficients and supports, as a cheap locality signal. OpenQEvo does not compute it yet.",
+    "Do not cite the paper's n^{2+o(1)} or (nt)^{1+o(1)} gate counts as achievable with OpenQEvo's trotter_s1 or trotter_s2."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "qdrift"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 2.3 (sec:prelim_pf), Lemma 6 (lem:trotter_error_one_norm_scaling), Eq. (one_norm_error_real), and Corollary 7; the paragraph after Corollary 7. Numbering follows the arXiv v3 LaTeX source.",
+      "note": "1-norm Trotter error and step count. With commuting terms the error is zero, but this bound can be arbitrarily large."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 3.4 (sec:theory_rep), Theorem 11 (thm:trotter_error_comm_scaling) and Corollary 12 (cor:trotter_number_comm_scaling), with the two paragraphs that follow; Sec. 1.3 item (iii)",
+      "note": "Commutator-scaling bound and step count; the unevaluated prefactor that is likely loose in practice; reduction to the worst-case bound via the triangle inequality."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 4.1 (sec:app_dqs): electronic-structure paragraph (alpha_comm = O(n^{p+1})), k-local paragraph with Eq. (alpha_comm_one_norm), induced vs ordinary 1-norm of power-law H, and Eq. (power-law-pf); rapidly decaying power-law and quasilocal paragraph, Eq. (power-law-gate-count-weak); Table 1 (tab:result_summary)",
+      "note": "Locality and electronic-structure scalings, and the comparison with qubitization, interaction-picture and Lieb-Robinson methods."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 1.1 (sec:sim_pf), fourth paragraph; Sec. 2.3 Suzuki stage count Upsilon = 2*5^(k-1); Sec. 6 (sec:discussion), third paragraph",
+      "note": "The commutativity advantage is unique to product formulas. Stage count grows with order. Product formulas beat the Lieb-Robinson approach when p >= (alpha-d)/d."
+    }
+  ]
+}

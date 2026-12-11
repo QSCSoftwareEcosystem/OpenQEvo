@@ -1,0 +1,61 @@
+{
+  "id": "trotter-local-observable-step-threshold",
+  "concept": "Local-observable Trotter error stays bounded in time below a sharp step-size threshold and becomes uncontrolled above it",
+  "summary": "Heyl, Hauke, and Zoller treat the first-order Trotter sequence U^(n)(t) = [U_1(t/n) ... U_M(t/n)]^n as a Floquet system with period tau = t/n and H_F = H + i(tau/2) sum_{l>m}[H_l,H_m] + O(tau^2). They contrast this with the global-unitary error U(t) - U^(n)(t) = (t^2/2n) sum_{l>m}[H_l,H_m] + eps (eps of order t^3/n^2 and higher), which grows quadratically in t and, in generic many-body systems, linearly in N. In numerics for the quantum Ising chain H = J sum S^z_l S^z_{l+1} + h sum S^z_l + g sum S^x_l (h/J = g/J = 1, initial state all spins up, two-gate sequence e^{-i tau H_Z} e^{-i tau H_X}, up to N = 20 spins, 2*10^4 periods), they find a sharp threshold tau* in Trotter step: below it the state is localized in the eigenbasis of H_F (IPR rate below its maximal value, OTOC long-time value > 0) and the long-time errors of local observables are controlled; above it the dynamics is quantum chaotic, the magnetization relaxes to its infinite-temperature value, and Q_E -> 1. Below threshold, the long-time simulation accuracy obeys Q_E = (tau/tau_E)^alpha with alpha = 2 for tau << tau_E, with no notable N dependence; perturbation theory gives Q_E = q_E (h tau)^2 + O[(h tau^3)] with q_E = 0.18 and Delta M = m (J tau)^2 + O[(J tau^3)] with m = 0.05 for the stated parameters, matching the numerics. Similar behaviour is reported for the lattice Schwinger model (Supplementary Materials). The authors state that predicting tau* is in general as hard as solving the dynamics and propose estimating it from Q_E computed numerically at small N, then decreasing tau at larger N until convergence. Citing prior Floquet-heating results, they note that even if indefinite heating occurs, |E(t) - E_0| <= C e^{-tau_0/tau} t for tau << tau_0 (C, tau_0 independent of N), so tau = tau_0 / log(ct/Delta) with c = C|E_{T=infinity} - E_0| keeps the accuracy within Delta, a step size at most logarithmically dependent on t and independent of N.",
+  "applies_to": [
+    "local observables and low-order correlation functions (magnetization, particle number, energy density), not the full many-body state",
+    "first-order (two- or three-gate) Trotter sequences viewed as Floquet drives",
+    "generic short-range spin chains (quantum Ising chain) and the lattice Schwinger model; the paper reports similar behaviour for other short-range and some long-range systems",
+    "long-time (stroboscopically averaged) dynamics"
+  ],
+  "limitations": [
+    "The threshold and the tau^2 scaling are numerical findings for specific models, parameters, and initial states up to N = 20 (exact Lanczos dynamics), plus perturbative coefficients evaluated for those parameters; they are not rigorous bounds for general Hamiltonians.",
+    "tau* depends on microscopic details and cannot in general be predicted in advance; extrapolation to N -> infinity would require larger systems.",
+    "The logarithmic worst-case step-size rule relies on Floquet heating bounds from other works and bounds energy deviation, not arbitrary observables.",
+    "Only first-order sequences are studied; no statement is made about second-order formulas.",
+    "The full-state (wave function) error is not claimed to be small; the gain is specific to local observables."
+  ],
+  "implications": [
+    "For trotter_s1 (and plausibly trotter_s2, though not studied here) when the user only needs local observables, the step count can be chosen from an observable-level convergence sweep rather than from the global-unitary bound; the required step size tau may stay roughly constant in total time t, so the step count grows only linearly in t (at most logarithmically faster in the paper's worst-case heating argument).",
+    "A step-size sweep must look for the threshold: errors that stay small and scale as tau^2 indicate the controlled regime; observables drifting toward infinite-temperature values signal tau above tau*, where adding time does not help and steps must be increased.",
+    "OpenQEvo's exact and dense methods can reproduce the paper's recipe on small instances (estimate tau* from small-N exact comparisons, then refine at the target size); recommendations built on this should say the threshold estimate is empirical.",
+    "Operator-norm or state-fidelity convergence criteria (as in OpenQEvo's study harness) can require far more steps than an observable-level criterion; the recommendation should state which error the step count controls."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_1806.11123/source.json",
+      "locator": "Abstract; Introduction, Eqs. (label eq:Trotterization) and (label eq:LloydErrorBound); Fig. 1",
+      "note": "Global-unitary error grows as t^2 and with N; local-observable error stays small and bounded in time for the Ising chain."
+    },
+    {
+      "source": "../raw_data/arxiv_1806.11123/source.json",
+      "locator": "Results, 'Trotter sequences as Floquet systems', Eqs. (labels eq:defFloquetHamiltonian, eq:FloquetExpansion); 'Quantum many-body chaos threshold' and Fig. 2",
+      "note": "Floquet view of Trotterization and the sharp IPR/OTOC threshold in tau separating localized and chaotic regimes."
+    },
+    {
+      "source": "../raw_data/arxiv_1806.11123/source.json",
+      "locator": "Results, 'Robustness of local observables' and 'Simulation accuracy', Eqs. (labels eq:simulationFidelityError, eq:QEtauanalytic); Fig. 3",
+      "note": "Q_E = (tau/tau_E)^2 below threshold with no notable N dependence; q_E = 0.18 and m = 0.05 from perturbation theory for h/J = g/J = 1."
+    },
+    {
+      "source": "../raw_data/arxiv_1806.11123/source.json",
+      "locator": "Discussion",
+      "note": "tau* hard to predict; small-N numerics plus decreasing tau until convergence; logarithmic-in-t worst-case step size from Floquet heating bounds; fewer gates reduce extrinsic errors."
+    },
+    {
+      "source": "../raw_data/arxiv_1806.11123/source.json",
+      "locator": "Materials and Methods, 'Numerical methods and gate sequences' and 'Trotter errors on local observables from perturbation theory'",
+      "note": "Model, initial state, two-gate sequence, Lanczos simulation over 2*10^4 periods, and derivation of q_E and m."
+    },
+    {
+      "source": "../raw_data/arxiv_1806.11123/source.json",
+      "locator": "Supplementary Materials, Sec. S1 'Trotter errors in the lattice Schwinger model', Figs. S1-S2",
+      "note": "Same threshold and tau^2 scaling for a lattice gauge theory with long-range interactions."
+    }
+  ]
+}

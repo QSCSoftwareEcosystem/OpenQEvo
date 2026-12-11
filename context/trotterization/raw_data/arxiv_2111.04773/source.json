@@ -1,0 +1,18 @@
+{
+  "arxiv_id": "2111.04773v1",
+  "title": "Hamiltonian simulation with random inputs",
+  "authors": [
+    "Qi Zhao",
+    "You Zhou",
+    "Alexander F. Shaw",
+    "Tongyang Li",
+    "Andrew M. Childs"
+  ],
+  "published": "2021-11-08T19:08:42Z",
+  "doi": "10.1103/PhysRevLett.129.270502",
+  "journal_ref": "Physical Review Letters 129, 270502 (2022)",
+  "abs_url": "http://arxiv.org/abs/2111.04773v1",
+  "fulltext": "fulltext.tex",
+  "sha256": "f8c3c6d3eca2e8ddf73a5ee7a169878ffe532361f4e1a44e9fff6fa75315a647",
+  "retrieved": "2026-12-10"
+}

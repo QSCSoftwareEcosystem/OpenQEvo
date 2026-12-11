@@ -19,6 +19,13 @@ If you have a time-evolution script you'd like to integrate:
      `context/schema/method.schema.json`
      (use `pytest --no-context-validation` while the file is still in progress)
 
+## Adding literature to the context
+
+To add papers to a context collection, follow
+[`context/INGESTING.md`](context/INGESTING.md): `scripts/ingest_paper.py`
+fetches an arXiv paper (only its metadata is committed), and every key point
+must cite a section, theorem, or equation of that paper.
+
 ## Development setup
 
 ```bash

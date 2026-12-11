@@ -1,7 +1,7 @@
 {
   "id": "trotter-error-commutator-scaling",
   "concept": "Trotter error depends on commutator structure",
-  "summary": "Product-formula error is controlled by non-commutation among Hamiltonian terms, so empirical error can be much smaller than worst-case norm bounds when terms commute or nearly commute.",
+  "summary": "Product-formula error is controlled by non-commutation among Hamiltonian terms. For a pth-order formula, the rigorous spectral-norm (worst-case) error of one step is O(alpha_comm t^{p+1}), with alpha_comm = sum_{gamma_1..gamma_{p+1}} ||[H_{gamma_{p+1}}, ... [H_{gamma_2}, H_{gamma_1}]]||. This holds for anti-Hermitian (physical) terms and needs no truncation of the BCH series. Both actual error and this provable bound can therefore be much smaller than 1-norm (sum of term norms) bounds when terms commute or nearly commute.",
   "applies_to": [
     "local Hamiltonians",
     "sparse Hamiltonians",
@@ -30,6 +30,11 @@
     {
       "source": "../raw_data/openqevo-trotter-mehendale-2025-2312.13282.md",
       "note": "Uses perturbative error estimates to guide Hamiltonian partitioning for lower eigenvalue error."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Sec. 3.4 (sec:theory_rep), Theorem 11 (thm:trotter_error_comm_scaling) and Corollary 12 (cor:trotter_number_comm_scaling); preview in Sec. 1.3 (sec:commutator_scaling). Numbering follows the arXiv v3 LaTeX source; Su, Huang and Campbell cite the journal version with different theorem numbers.",
+      "note": "Primary source for commutator scaling. ||A(t)||, ||M(t)|| = O(alpha_comm t^{p+1}) for anti-Hermitian terms, with an extra factor exp(2 t Upsilon sum_gamma ||H_gamma||) for general operators. The Trotter number is r = O(alpha_comm^{1/p} t^{1+1/p} / epsilon^{1/p}). The asymptotic bound does not depend on term ordering. Sec. 1.3 also notes that truncating the BCH series can miss dominant higher-order terms."
     }
   ]
 }

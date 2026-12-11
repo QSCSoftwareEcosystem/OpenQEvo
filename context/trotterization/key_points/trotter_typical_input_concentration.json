@@ -1,0 +1,65 @@
+{
+  "id": "trotter-typical-input-concentration",
+  "concept": "For all but rare inputs from any orthonormal basis, Trotter gate count scales with a local 2-norm instead of the worst-case local 1-norm",
+  "summary": "Chen and Brandao bound the normalized Schatten p-norm of the Trotter error and convert it to a high-probability statement over input states. For a k-local Hamiltonian H = sum_{gamma=1}^{Gamma} H_gamma on n qubits and the l-th order Suzuki formula (Theorem 'Trotter error in k-local models'), G = Omega( ( p^{k/2} ||H||_(global),2 t / eps )^{1/l} Gamma p^{(k-1)/2} ||H||_(local),2 t ) ensures ||e^{iHt} - S_l(t/r)^r||_{p-bar} <= eps, where ||H||_(local),2 := max_site i sqrt(sum_{S: i in S} b_S^2), ||H||_(global),2 := sqrt(sum_S b_S^2), and b_S := sum_{gamma ~ S} ||H_gamma||. For |psi> drawn from an orthonormal basis (E[|psi><psi|] = I/tr[I]), G = Omega( ( sqrt(log(1/delta))^k ||H||_(global),2 t / eps )^{1/l} sqrt(log(1/delta))^{k-1} Gamma ||H||_(local),2 t ) ensures Pr( ||(e^{iHt} - S(t/r)^r)|psi>||_{l2} >= eps ) <= delta. The worst-case comparison (Eq. eq:1_norm_main, stated for higher-order Suzuki formulas, any input) is G ~ Gamma ||H||_(local),1 t with ||H||_(local),1 := max_site i sum_{gamma: i in gamma} ||H_gamma||. Table 1: for first-order Trotter the spectral-norm gate count Gamma ||H||_(global),1 ||H||_(local),1 t^2/eps becomes Gamma ||H||_(global),2 ||H||_(local),2 t^2/eps for typical inputs (spatially local: n^2 t^2/eps -> n^{3/2} t^2/eps; k-local all-to-all with sum_gamma ||H_gamma||^2 = O(n): n^{2k} t^2/eps -> n^{k+1/2} t^2/eps); for higher-order Suzuki formulas the paper states that spatially local models have no average-case speedup because ||H||_(local),1 and ||H||_(local),2 are both system-size independent, so the gain there comes only through the global norm at low order. An explicit 2-local three-subsystem model saturates both the typical-case p-norm estimate and the worst-case spectral-norm estimate at short times, so both bounds can be tight simultaneously. For random Hamiltonians with i.i.d. Gaussian coefficients the informal theorem states G ~ Gamma ||H||_(local),2 t ensures the l2 error <= eps for an arbitrary fixed input state with high probability over the Hamiltonian ensemble (l -> infinity), and G ~ Gamma ||H||_(local),2 t sqrt(n) for all inputs.",
+  "applies_to": [
+    "inputs drawn at random from any fixed orthonormal basis (e.g. a uniformly random computational-basis state) or another 1-design",
+    "k-local qubit Hamiltonians; analogous results for Fermionic terms and inputs restricted to a low-particle-number subspace",
+    "first-, second-, and higher-order Suzuki product formulas",
+    "Hamiltonians with large connectivity (all-to-all, power-law with d/2 <= alpha <= d), where the typical-case gain is largest",
+    "random-coefficient models such as SYK, where even a fixed input enjoys 2-norm scaling"
+  ],
+  "limitations": [
+    "The result is probabilistic and does not identify the exceptional states; the paper leaves open whether practically relevant states (e.g. ground states in quantum chemistry) behave like typical states.",
+    "For spatially local (constant-connectivity) Hamiltonians the paper reports no typical-case gain at higher orders; the gain for nearest-neighbor models is only at low order through ||H||_(global),2.",
+    "For electronic-structure Hamiltonians the paper notes (footnote in Sec. 1.1, following the Corollary) that the error is dominated by 1-local Z terms, so ||H||_(local),2 ~ ||H||_(local),1 and improvement appears only at lower-order formulas.",
+    "Bounds are stated with Omega(.)/approximate gate counts; the failure-probability dependence enters through sqrt(log(1/delta)) powers."
+  ],
+  "implications": [
+    "For OpenQEvo's trotter_s1 and trotter_s2 on highly connected Hamiltonians (all-to-all or slowly decaying couplings), an operator-norm-based step count can exceed the typical-input requirement by a polynomial factor in n; empirical sweeps against exact evolution on random computational-basis inputs are the matching check.",
+    "Derived, not stated in the paper: for nearest-neighbor lattices with trotter_s2 the expected typical-case gain is modest, so a worst-case commutator estimate is a reasonable starting point there.",
+    "A recommendation that relies on typical-case scaling should state that it applies to random or generic inputs and require a direct check for structured inputs (ground states, Gibbs states, the fixed |0...0> state used by OpenQEvo's study harness)."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2111.05324/source.json",
+      "locator": "Sec. 1 (Introduction), Eqs. (eq:1_norm_main) and (eq:2_norm_main); Fig. 1 (label fig:worst_typical)",
+      "note": "Worst-case local 1-norm gate count vs typical-input local 2-norm gate count; error distribution over inputs."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.05324/source.json",
+      "locator": "Sec. 3 'Non-Random k-Local Hamiltonians', Theorem (label thm:Trotter_non_random) and its Corollary; also Sec. 1.1, Theorem (label thm:Trotter_non_random_maintext), Eq. (eq:pnorm_maintext)",
+      "note": "Exact p-norm gate-count statement and the high-probability statement over an orthonormal basis with failure probability delta."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.05324/source.json",
+      "locator": "Sec. 1.1, Table 1 (label table:main) and its caption; footnote in Sec. 1.1 (after the Corollary) on electronic-structure Hamiltonians",
+      "note": "Model-by-model gate counts (spatially local, k-local all-to-all, power-law); no higher-order typical-case speedup for spatially local models; limited gain for electronic structure."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.05324/source.json",
+      "locator": "Sec. 1.1, Proposition 'A model with different p-norms and spectral norm'; Sec. 4 'Optimality for First-order and Second-order Formulas'",
+      "note": "Typical-case and worst-case bounds are simultaneously tight for an explicit 2-local model."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.05324/source.json",
+      "locator": "Sec. 1.1.2 'Random Hamiltonians', Theorem (label thm:Trotter_random_H_maintext), Eqs. (eq:all_input_maintext), (eq:fixed_input_maintext)",
+      "note": "For Gaussian-coefficient Hamiltonians, any fixed input has 2-norm scaling; all inputs cost an extra sqrt(n)."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.05324/source.json",
+      "locator": "Sec. 1.3 'Discussion'",
+      "note": "The argument does not label exceptional states; whether ground states behave like typical states is open."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.05324/source.json",
+      "locator": "Figs. (labels fig:P2_all_XXYYZZ, fig:P2_spatially_local, fig:P1_P4_all_XXYYZZ)",
+      "note": "Numerics: all-to-all Heisenberg with S_2, empirical n-exponent 2.03 +/- 0.03 for average inputs vs 4.07 +/- 0.13 for worst inputs; spatially local S_2, 0.46 +/- 0.01 average vs 1.18 +/- 0.02 worst (the caption compares 0.46 with a theoretical b = 1, so the bound is not tight there)."
+    }
+  ]
+}

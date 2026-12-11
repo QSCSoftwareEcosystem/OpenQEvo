@@ -1,0 +1,56 @@
+{
+  "id": "trotter-order-threshold-t-over-epsilon",
+  "concept": "The best product-formula order is set by T/epsilon (or 1/epsilon_H), with measured crossover thresholds",
+  "summary": "At equal exponential count, an order-k_2 formula beats an order-k_1 < k_2 formula beyond T/epsilon = (M_2 zeta_2^{1/k_2} / (M_1 zeta_1^{1/k_1}))^{1/(1/k_1 - 1/k_2)} (Morales Eq. threshold). For eigenvalue estimation T/epsilon is replaced by 1/epsilon_H. These thresholds hold for two-term Hamiltonians with each term normalized; if ||A|| = ||B||, the threshold applies to ||A|| T/epsilon. Asymptotic thresholds with the best formulas of each order: 4th -> 6th about 1700; 4th -> 8th about 6000; 6th -> 8th 68,000; 8th -> 10th 9.3e15. The 6th -> 8th estimate implies a time step above 3, where the asymptotic law fails. Solving with the actual step error raises it to about 3.2e7 (time step about 1.22; at epsilon = 0.01 about 260,000 steps). An 8th-order kernel tuned for large steps (Table VIII) lowers it to 2.8e6 (about 15,000 steps of size about 1.82). For random fermionic Hamiltonians the threshold variable is (||tau||_1 ||nu||_{1,[eta]} eta / (||tau||_1 + ||nu||_{1,[eta]})) T/epsilon. Its thresholds are 3e13 for 8th -> 10th and 5e5 for 6th -> 8th (asymptotic), 1.7e7 non-asymptotic, and about 3e6 with the tuned kernel. Morales' summary: 8th order is best for large fault-tolerant simulations (T/epsilon from around 1e7 to 1e16, including typical quantum chemistry), 6th order for moderately sized simulations, and 4th order 'for smaller simulations, as in NISQ experiments'. 10th and 12th order are not useful. Ostmeyer states that total cycles scale as |H|t/eff_n with eff_n = (Eff_n epsilon/(|H| t))^{1/n}, so higher order wins for smaller target error and longer |H|t. In his L = 6 Heisenberg numerics (t = 10, normalized Frobenius error), 2nd-order schemes are good only at minimal computational effort. They are quickly outperformed by 6th order, which yields to 8th at very small time steps. Plain Verlet S_2 performs practically identically to Omelyan's theoretically better 2nd-order scheme.",
+  "applies_to": [
+    "deciding whether second order is adequate or higher order is warranted",
+    "phase-estimation resource estimates (threshold in 1/epsilon_H)",
+    "fault-tolerant chemistry and materials simulations",
+    "near-term (NISQ) depth-limited dynamics"
+  ],
+  "limitations": [
+    "Neither paper gives a 2nd -> 4th order threshold in T/epsilon. The claim that 2nd order loses beyond small effort comes from Ostmeyer's L = 6 Heisenberg numerics only.",
+    "Thresholds are for the specific best formulas named (BM4M6, PPBCM6m9, YP8m8, SS10s35) and test ensembles. Morales notes the threshold depends on the Hamiltonian class and on term norms when there are more than two terms.",
+    "Asymptotic thresholds can be wrong by orders of magnitude when they imply large time steps; the non-asymptotic procedure (Eqs. threshold_timestep, fermTthresh) is required.",
+    "Eigenvalue-error thresholds assume enough steps that eigenvalue error dominates the spectral-norm error; for YP8m8 the two differ by a factor of about 65.",
+    "OpenQEvo cannot act on a recommendation for order 4 or higher: only trotter_s1 and trotter_s2 are executable."
+  ],
+  "implications": [
+    "Ask for T (or the target eigenvalue precision epsilon_H) and epsilon before recommending trotter_s2 for anything beyond small, low-precision or NISQ-scale runs.",
+    "For large T/epsilon (fault-tolerant chemistry, roughly 1e7 and above in Morales' normalization), state that the literature-optimal choice is an optimized 8th-order formula. That choice is not executable in OpenQEvo; trotter_s2 is a conditional fallback with a much larger step count.",
+    "For near-term, small-T/epsilon dynamics, trotter_s2 remains a reasonable executable choice. Literature prefers 4th order for NISQ-scale runs, which OpenQEvo cannot provide, so any trotter_s2 recommendation should be marked as below the literature optimum when T/epsilon is not small.",
+    "Use eigenvalue error, not single-step spectral-norm error, when the task is phase estimation or long-time evolution."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2210.15817/source.json",
+      "locator": "Sec. IV.B (Thresholds for different order), Eqs. (threshold), (threshold_timestep); Sec. IV.C (Motivation for considering eigenvalue error)",
+      "note": "Threshold formula in T/epsilon (or 1/epsilon_H), non-asymptotic correction for large time steps, and why eigenvalue error dominates for long evolutions."
+    },
+    {
+      "source": "../raw_data/arxiv_2210.15817/source.json",
+      "locator": "Sec. V.A (Comparison for general matrices), threshold paragraphs and Table VIII (tab:processl)",
+      "note": "Thresholds 1700, about 6000, 68,000, 9.3e15; non-asymptotic 6th->8th about 3.2e7 (step about 1.22) and 2.8e6 with the tuned kernel; normalization caveats; factor about 65 between spectral-norm and eigenvalue error for YP8m8."
+    },
+    {
+      "source": "../raw_data/arxiv_2210.15817/source.json",
+      "locator": "Sec. V.B (Comparison for fermionic Hamiltonians), Eqs. (chemthresh), (fermTthresh)",
+      "note": "Fermionic threshold variable; thresholds 3e13 (8th->10th), 5e5 and 1.7e7 (6th->8th), about 3e6 with the tuned kernel; plane-wave chemistry estimates place realistic runs in the 8th-order regime."
+    },
+    {
+      "source": "../raw_data/arxiv_2210.15817/source.json",
+      "locator": "Sec. I (Introduction, T/epsilon range 1e7 to 1e16) and Sec. VI (Discussion)",
+      "note": "8th order for large fault-tolerant simulations, 6th for moderate, 4th for NISQ-scale; 10th/12th order not useful for realistic simulations."
+    },
+    {
+      "source": "../raw_data/arxiv_2211.02691/source.json",
+      "locator": "Sec. 3.1, rescaled efficiency eff_n(|H|t, epsilon) equation; Sec. 4.1 and Fig. 5 (err_const_t_opt); Sec. 5 (Conclusion) and Fig. 6 (flow-chart)",
+      "note": "Total cycles scale as |H|t/eff_n; choose the leftmost scheme at the target error; 2nd order good only at minimal effort, overtaken by 6th and then 8th in Heisenberg numerics; Verlet and Omelyan 2nd order practically identical."
+    }
+  ]
+}

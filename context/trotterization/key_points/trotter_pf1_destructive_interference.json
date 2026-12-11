@@ -1,0 +1,59 @@
+{
+  "id": "trotter-pf1-destructive-interference",
+  "concept": "First-order Trotter errors from different steps interfere destructively for two-group lattice Hamiltonians",
+  "summary": "Tran et al. consider H = H_1 + H_2 where the terms within H_1 and within H_2 mutually commute (e.g. a 1D nearest-neighbor chain H = sum_{i=1}^{n-1} h_i, ||h_i|| <= J = 1, split into odd and even bonds) and the first-order formula U_t ~ [U^(1)_{t/r} U^(2)_{t/r}]^r. Summing per-step errors with the triangle inequality gives ||Delta|| <= r||delta|| ~ O(nt^2/r) (the previous bound, gate count O(n^2 t^2/eps)). Because the per-step error delta ~ (1/2)[H, H_2] t^2/r^2 is rotated by successive steps, the sum cancels; they prove ||Delta|| <= sum_k ||Delta_k|| = O(nt/r + nt^3/r^2), assuming r||delta|| < 1/2 (abstract: when nt^2/r is less than a small constant; with their choice of r this reduces to eps t <= 1). This gives r proportional to max{nt/eps, sqrt(nt^3/eps), 1} and total gate count max{O(n^2 t/eps), O(n^2 t^{3/2}/eps^{1/2}), O(1)}, which at t = n and fixed eps is O(n^3), matching the empirical O(n^2.964) for the Heisenberg chain. At fixed step tau = t/r the leading error O(n tau) does not grow with the number of steps. Numerically (Heisenberg chain, n = 8, r = 10000) PF1 error grows as O(t) at small t and O(t^3) at large t; PF2 and PF4 errors scale as t^3 and t^5 initially (before saturating), as the triangle-inequality bounds predict, so the paper concludes destructive interference 'appears to be a unique feature of the first-order product formula'. They conjecture the bound holds without the r||delta|| < 1/2 condition, which would make PF1's large-time gate count O(sqrt(n^3 t^3/eps)), the same as PF2. Zhao et al. prove the average-case analogue (Interference bound): for H = sum H_{j,j+1}, ||H_{j,j+1}|| <= 1, A = odd bonds, B = even bonds, if ||[A,B]|| t^2/2r is at most a constant smaller than 1, the random-input average PF1 error is O(sqrt(n)(t/r + t^3/r^2)).",
+  "applies_to": [
+    "first-order product formula (PF1) only",
+    "Hamiltonians splitting into two groups of mutually commuting terms: 1D finite-range chains (Heisenberg, transverse-field Ising; open or periodic; with or without disorder), transverse-field Ising with finite- or long-range interactions in higher dimensions, plane-wave dual-basis electronic structure (kinetic vs Coulomb)",
+    "operator-norm error (Tran et al.) and random-input average error (Zhao et al.)"
+  ],
+  "limitations": [
+    "Proven only for two mutually commuting groups; the paper states it is unclear whether the approach generalizes to three or more groups (typical in higher dimensions and general long-range interactions).",
+    "Requires r||delta|| < 1/2, i.e. roughly nt^2/r below a small constant; Zhao et al. note this assumption makes r increase significantly for large t and n, so the proven bound is loose there even though numerics follow O(nt/r + nt^3/r^2). Removing it is a conjecture in both papers.",
+    "For long-range interactions the number of terms scales as O(n^2), so the n-dependence must be adjusted.",
+    "Higher-order formulas (PF2, PF4) do not show this interference in the paper's numerics."
+  ],
+  "implications": [
+    "For OpenQEvo's trotter_s1 on two-group lattice Hamiltonians, the error per fixed step size tau does not accumulate linearly in t at small t, so an operator-norm triangle bound (O(n t^2/r)) can overestimate the required steps by a factor of order t; an empirical convergence sweep against exact evolution captures the interference automatically.",
+    "trotter_s1 applies the supplied terms in their given order. The two-group structure of the theorem corresponds to ordering all odd-bond (or one commuting group's) Pauli terms before all even-bond terms, which makes each step exactly exp(-i H_1 tau) exp(-i H_2 tau) (equivalently, pass the two groups as two dense matrix terms); whether an interleaved ordering shows the same interference is not covered by these papers.",
+    "At late times PF1 error scales like PF2 (t^3) in the numerics, so preferring trotter_s2 over trotter_s1 for long-time two-group lattice simulations should be decided by an empirical sweep at the target t rather than by order alone; the PF1-equals-PF2 large-time gate count is conjectural.",
+    "Do not apply this reduction to trotter_s2 step counts or to Hamiltonians with three or more commuting groups without separate evidence."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_1912.11047/source.json",
+      "locator": "Abstract; 'Setup' paragraph; 'Leading contributions' paragraph, Eqs. (4) (label eq:trianglebound) and (8) (label eq:rough_error_bound)",
+      "note": "Two-commuting-group assumption; triangle bound O(nt^2/r) vs interference estimate O(nt/r); fixed-tau error independent of step count."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.11047/source.json",
+      "locator": "'Higher-order contributions' paragraph, Lemma 1 (label TH_delta_k), Lemma 2 (label LEM_sum_delta), Eq. (17) (label EQ_norm_Delta)",
+      "note": "Rigorous bound ||Delta|| = O(nt/r + nt^3/r^2) under r||delta|| < 1/2."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.11047/source.json",
+      "locator": "'Gate count' paragraph, Eqs. (19)-(22) (labels eq:r_two_choices, EQ_GC_less, EQ_GC_more, eq:total_gate_count)",
+      "note": "Step-count choice and total gate count max{O(n^2 t/eps), O(n^2 t^{3/2}/eps^{1/2}), O(1)}."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.11047/source.json",
+      "locator": "'Empirical error scaling' paragraph, Figs. 1 and 2 (labels fig:error_scaling, fig:error_scaling_higher)",
+      "note": "PF1 error O(t) then O(t^3); PF2 t^3 and PF4 t^5 as triangle bounds predict; interference unique to PF1."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.11047/source.json",
+      "locator": "'Discussion & Outlook' paragraph",
+      "note": "Scope (1D finite-range, TFIM, plane-wave electronic structure), open question for three or more groups, conjecture that PF1 matches PF2 at large time."
+    },
+    {
+      "source": "../raw_data/arxiv_2111.04773/source.json",
+      "locator": "Theorem 4 (Interference bound, label M_Th:interference) and Sec. 'Numerical results' discussion of its assumption",
+      "note": "Average-case PF1 interference bound O(sqrt(n)(t/r + t^3/r^2)) and the cost of the ||[A,B]|| t^2/2r assumption at large t and n."
+    }
+  ]
+}

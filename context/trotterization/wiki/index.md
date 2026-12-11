@@ -24,6 +24,20 @@ Current key-point IDs:
 - `trotter-order-depth-tradeoff`
 - `quantum-chemistry-trotter-cautions`
 - `trotter-alternatives-and-hybrid-methods`
+- `trotter-low-order-commutator-bounds`
+- `trotter-commutator-vs-one-norm-regimes`
+- `trotter-fermionic-particle-number-seminorm`
+- `trotter-random-input-average-error`
+- `trotter-typical-input-concentration`
+- `trotter-pf1-destructive-interference`
+- `trotter-local-observable-step-threshold`
+- `trotter-optimized-high-order-formulas`
+- `trotter-order-threshold-t-over-epsilon`
+- `trotter-multiproduct-lcu-conditioning`
+- `trotter-multiproduct-classical-combination`
+- `trotter-step-extrapolation-observables`
+- `trotter-extrapolation-polylog-depth`
+- `trotter-extrapolation-conditioning`
 
 ## Maintenance rule
 

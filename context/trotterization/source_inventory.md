@@ -16,6 +16,25 @@ OpenQEvo keeps converted paper markdown in `raw_data/` so the local context is u
 | QPE full-CI size consistency with Trotter decomposition | `QAppsWiki/raw/pdf/openqevo-trotter-sugisaki-qpe-2024-2406.09830.pdf` | [`raw_data/openqevo-trotter-sugisaki-qpe-2024-2406.09830.md`](raw_data/openqevo-trotter-sugisaki-qpe-2024-2406.09830.md) | Converted with `mid`/Marker using GPU page-by-page after whole-document conversion exceeded GPU memory. |
 | Suzuki generalized Trotter formula | `QAppsWiki/raw/pdf/openqevo-trotter-suzuki-1976-10.1007-BF01609348.pdf` | [`raw_data/openqevo-trotter-suzuki-1976-10.1007-BF01609348.md`](raw_data/openqevo-trotter-suzuki-1976-10.1007-BF01609348.md) | Springer source; converted with `mid`/Marker using GPU. |
 
+## Ingested with `scripts/ingest_paper.py`
+
+Metadata is committed; full text is local only (`python scripts/ingest_paper.py hydrate`). See [`../INGESTING.md`](../INGESTING.md).
+
+| Topic | Paper | Metadata | arXiv version |
+| :--- | :--- | :--- | :--- |
+| Error theory | Childs et al., "A Theory of Trotter Error" — Phys. Rev. X 11, 011020 (2021) | [`raw_data/arxiv_1912.08854/source.json`](raw_data/arxiv_1912.08854/source.json) | `1912.08854v3` |
+| Error theory | Su et al., "Nearly tight Trotterization of interacting electrons" — Quantum 5, 495 (2021) | [`raw_data/arxiv_2012.09194/source.json`](raw_data/arxiv_2012.09194/source.json) | `2012.09194v2` |
+| Typical-case error | Zhao et al., "Hamiltonian simulation with random inputs" — Physical Review Letters 129, 270502 (2022) | [`raw_data/arxiv_2111.04773/source.json`](raw_data/arxiv_2111.04773/source.json) | `2111.04773v1` |
+| Typical-case error | Chen & Brandão, "Average-case Speedup for Product Formulas" — arXiv preprint | [`raw_data/arxiv_2111.05324/source.json`](raw_data/arxiv_2111.05324/source.json) | `2111.05324v2` |
+| Typical-case error | Heyl et al., "Quantum localization bounds Trotter errors in digital quantum simulation" — Science Advances 5, eaau8342 (2019) | [`raw_data/arxiv_1806.11123/source.json`](raw_data/arxiv_1806.11123/source.json) | `1806.11123v4` |
+| Typical-case error | Tran et al., "Destructive Error Interference in Product-Formula Lattice Simulation" — Phys. Rev. Lett. 124, 220502 (2020) | [`raw_data/arxiv_1912.11047/source.json`](raw_data/arxiv_1912.11047/source.json) | `1912.11047v1` |
+| Improved formulas | Low et al., "Well-conditioned multiproduct Hamiltonian simulation" — arXiv preprint | [`raw_data/arxiv_1907.11679/source.json`](raw_data/arxiv_1907.11679/source.json) | `1907.11679v2` |
+| Improved formulas | Zhuk et al., "Trotter error bounds and dynamic multi-product formulas for Hamiltonian simulation" — arXiv preprint | [`raw_data/arxiv_2306.12569/source.json`](raw_data/arxiv_2306.12569/source.json) | `2306.12569v2` |
+| Improved formulas | Morales et al., "Selection and improvement of product formulae for best performance of quantum simulation" — Quantum Information & Computation Volume 25. 1 (2025) | [`raw_data/arxiv_2210.15817/source.json`](raw_data/arxiv_2210.15817/source.json) | `2210.15817v3` |
+| Improved formulas | Ostmeyer, "Optimised Trotter Decompositions for Classical and Quantum Computing" — arXiv preprint | [`raw_data/arxiv_2211.02691/source.json`](raw_data/arxiv_2211.02691/source.json) | `2211.02691v4` |
+| Extrapolation | Endo et al., "Mitigating algorithmic errors in Hamiltonian simulation" — Phys. Rev. A 99, 012334 (2019) | [`raw_data/arxiv_1808.03623/source.json`](raw_data/arxiv_1808.03623/source.json) | `1808.03623v1` |
+| Extrapolation | Watson & Watkins, "Exponentially Reduced Circuit Depths Using Trotter Error Mitigation" — arXiv preprint | [`raw_data/arxiv_2408.14385/source.json`](raw_data/arxiv_2408.14385/source.json) | `2408.14385v2` |
+
 ## Not yet acquired
 
 | Source | Reason |
