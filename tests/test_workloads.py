@@ -92,7 +92,42 @@ def test_estimated_steps_meet_the_error_target(order, method):
 
 
 def test_trotter_error_bound_rejects_unsupported_order():
-    with pytest.raises(ValueError, match="order 1 or 2"):
+    with pytest.raises(ValueError, match="order 1, 2, or 4"):
         openqevo.estimate_trotter_steps(
-            openqevo.h2_two_qubit(), 1.0, epsilon=1e-3, order=4
+            openqevo.h2_two_qubit(), 1.0, epsilon=1e-3, order=8
+        )
+
+
+def _grouped_ising(n_qubits):
+    # Couplings first, field second: two consecutive, internally commuting groups.
+    terms = openqevo.transverse_field_ising(n_qubits).terms
+    return openqevo.PauliHamiltonian(
+        identifier="grouped-ising",
+        terms=tuple(sorted(terms, key=lambda term: "X" in term.pauli_word)),
+    )
+
+
+def test_fourth_order_bound_holds_and_meets_target():
+    hamiltonian = _grouped_ising(5)
+    exact = openqevo.get("exact").evolve(hamiltonian, t=1.0)
+    for steps in (1, 4, 16):
+        error = np.linalg.norm(
+            openqevo.get("trotter_s4").evolve(hamiltonian, t=1.0, steps=steps) - exact,
+            ord=2,
+        )
+        bound = openqevo.trotter_error_bound(hamiltonian, 1.0, steps=steps, order=4)
+        assert error <= bound
+
+    steps = openqevo.estimate_trotter_steps(hamiltonian, 1.0, epsilon=1e-4, order=4)
+    error = np.linalg.norm(
+        openqevo.get("trotter_s4").evolve(hamiltonian, t=1.0, steps=steps) - exact,
+        ord=2,
+    )
+    assert error <= 1e-4
+
+
+def test_fourth_order_bound_needs_two_commuting_groups():
+    with pytest.raises(ValueError, match="internally commuting groups"):
+        openqevo.trotter_error_bound(
+            openqevo.heisenberg_chain(3), 1.0, steps=1, order=4
         )

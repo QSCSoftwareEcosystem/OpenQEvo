@@ -36,10 +36,13 @@ def commutator_graph_density(hamiltonian: PauliHamiltonian) -> float:
 def trotter_error_bound(
     hamiltonian: PauliHamiltonian, t: float, *, steps: int, order: int
 ) -> float:
-    """Upper bound on the spectral-norm error of trotter_s1 or trotter_s2.
+    """Upper bound on the spectral-norm error of trotter_s1, trotter_s2 or trotter_s4.
 
     Propositions 15 and 16 of Childs et al. (arXiv:1912.08854) for OpenQEvo's
-    term order, times ``steps`` steps of length ``t/steps``. Each nested
+    term order, times ``steps`` steps of length ``t/steps``. Order 4 uses
+    their two-summand bound (prop:pf4_bound_2term) and needs the term list to
+    split into two consecutive, internally commuting groups A and B (e.g.
+    couplings then field). Each nested
     commutator norm is bounded by the coefficient 1-norm of its Pauli expansion,
     so the result stays an upper bound.
     """
@@ -66,9 +69,27 @@ def estimate_trotter_steps(
     return max(1, math.ceil((prefactor / epsilon) ** (1.0 / order) - 1e-12))
 
 
+# Childs et al. prop:pf4_bound_2term: outer-to-inner commutator
+# letters applied to [B, A], e.g. "ABB" is [A,[B,[B,[B,A]]]].
+_PF4_TWO_GROUP = (
+    ("AAA", 0.0047),
+    ("AAB", 0.0057),
+    ("ABA", 0.0046),
+    ("ABB", 0.0074),
+    ("BAA", 0.0097),
+    ("BAB", 0.0097),
+    ("BBA", 0.0173),
+    ("BBB", 0.0284),
+)
+
+
 def _commutator_prefactor(hamiltonian: PauliHamiltonian, order: int) -> float:
+    if order == 4:
+        return _fourth_order_prefactor(hamiltonian)
     if order not in {1, 2}:
-        raise ValueError("Explicit commutator bounds are available for order 1 or 2.")
+        raise ValueError(
+            "Explicit commutator bounds are available for order 1, 2, or 4."
+        )
     terms = [{term.pauli_word: complex(term.coefficient)} for term in hamiltonian.terms]
     total = 0.0
     later: dict[str, complex] = {}
@@ -82,6 +103,40 @@ def _commutator_prefactor(hamiltonian: PauliHamiltonian, order: int) -> float:
                 total += _one_norm(_pauli_commutator(term, inner)) / 24.0
         for word, value in term.items():
             later[word] = later.get(word, 0.0) + value
+    return total
+
+
+def _fourth_order_prefactor(hamiltonian: PauliHamiltonian) -> float:
+    words = [term.pauli_word for term in hamiltonian.terms]
+
+    def commuting(group: list[str]) -> bool:
+        return all(
+            pauli_words_commute(a, b) for a, b in itertools.combinations(group, 2)
+        )
+
+    split = next(
+        (
+            k
+            for k in range(1, len(words))
+            if commuting(words[:k]) and commuting(words[k:])
+        ),
+        None,
+    )
+    if split is None:
+        raise ValueError(
+            "The order-4 bound needs the term list to split into two consecutive, "
+            "internally commuting groups."
+        )
+    groups = {
+        "A": {t.pauli_word: complex(t.coefficient) for t in hamiltonian.terms[:split]},
+        "B": {t.pauli_word: complex(t.coefficient) for t in hamiltonian.terms[split:]},
+    }
+    total = 0.0
+    for letters, weight in _PF4_TWO_GROUP:
+        nested = _pauli_commutator(groups["B"], groups["A"])
+        for letter in reversed(letters):
+            nested = _pauli_commutator(groups[letter], nested)
+        total += weight * _one_norm(nested)
     return total
 
 

@@ -10,7 +10,7 @@
   "limitations": [
     "Five second-order stages per step: about 5x the Pauli exponentials of trotter_s2 per step before compaction",
     "Suzuki's 4th order is not the most efficient 4th-order formula; optimized compositions (e.g. Blanes-Moan) have smaller error constants for the same cost (see trotter-optimized-high-order-formulas), and are not implemented",
-    "No explicit-constant commutator bound is implemented for order 4; estimate_trotter_steps supports orders 1 and 2 only",
+    "estimate_trotter_steps(order=4) uses Childs et al. (prop:pf4_bound_2term) and needs the term list to split into two consecutive, internally commuting groups; on tested Ising chains the bound is 75-350x the true error, so step counts are over-estimated by about 3-4x",
     "The middle stage runs backward in time (1-4p < 0); harmless for unitary circuits but relevant for any non-unitary use",
     "Not yet reviewed by the Algorithms Thrust"
   ],

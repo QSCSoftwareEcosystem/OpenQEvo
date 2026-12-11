@@ -12,7 +12,7 @@
     "Only pays off at high precision: in OpenQEvo checks it matches trotter_s4 at equal cost near error 1e-4 and wins below; at low precision use trotter_s2 or trotter_s4",
     "In the paper's noisy simulation, second order beats 8th order at two-qubit error around 1e-3; higher order helps only from about 1e-4 with error mitigation",
     "Coefficients come from a 2026 preprint with numerical, not proven, efficiency claims; order 8 is verified by the paper's construction and by OpenQEvo's convergence test",
-    "No explicit-constant commutator bound; estimate_trotter_steps supports orders 1 and 2 only",
+    "No explicit-constant commutator bound is published for order 8; estimate_trotter_steps supports orders 1, 2 and 4 only",
     "Not yet reviewed by the Algorithms Thrust"
   ],
   "parameters": {

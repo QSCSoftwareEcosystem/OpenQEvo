@@ -23,7 +23,8 @@ First tagged release of the MPV.
   extrapolation), 14 key points, and updated selection rules.
 - `trotter_s4` (Suzuki fourth order, cross-checked against Qiskit and
   PennyLane order 4) and `estimate_trotter_steps` / `trotter_error_bound`
-  (Childs et al. commutator bounds for orders 1 and 2).
+  (Childs et al. commutator bounds for orders 1 and 2, and order 4 for
+  two internally commuting term groups).
 - `trotter_s8`: Maležič–Ostmeyer 21-stage eighth-order composition.
 - `trotter_s2_corrected`: second-order formula with the Bagherimehrab et al.
   symplectic corrector for perturbed two-group Hamiltonians.

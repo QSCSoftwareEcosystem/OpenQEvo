@@ -159,7 +159,7 @@
         "method": "trotter_s4",
         "confidence": "medium",
         "parameters": {
-          "steps": "sweep from a small count until the task's error converges; each step costs about five trotter_s2 steps, so compare at equal Pauli-exponential count, not equal steps"
+          "steps": "if the terms split into two consecutive internally commuting groups, start from openqevo.estimate_trotter_steps(terms, t, epsilon=target, order=4), a loose worst-case estimate (3-4x too many steps on tested chains); otherwise sweep from a small count. Each step costs about five trotter_s2 steps, so compare at equal Pauli-exponential count"
         }
       },
       "avoid": [
