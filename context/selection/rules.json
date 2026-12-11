@@ -95,7 +95,7 @@
       "avoid": [
         "Assuming second order is enough for strongly non-commuting dense Hamiltonians",
         "Transferring a step count validated on random or typical inputs to a structured input (ground state, |0...0>) without a direct check",
-        "Large simulation-time-to-error ratios (fault-tolerant chemistry); optimized 6th- and 8th-order formulas are the literature optimum there but not executable in OpenQEvo, so trotter_s4 or trotter_s2 is a fallback",
+        "Large simulation-time-to-error ratios (fault-tolerant chemistry); use trotter_s8 or trotter_s4 there",
         "Equating higher-order Trotter with fractal Suzuki recursions in cost comparisons",
         "Switching to higher order on hardware with two-qubit error around 1e-3 or worse; second order was best there in noisy simulation, even with zero-noise extrapolation",
         "Uncorrected trotter_s2 on a perturbed two-group split (H = A + alpha B, alpha << 1) without noting that a once-per-run symplectic corrector removes the alpha-linear error; the corrector is user-built, not an OpenQEvo method"
@@ -136,7 +136,7 @@
       "avoid": [
         "Noisy hardware with two-qubit error around 1e-3 or worse, or shallow low-accuracy runs, where the fivefold per-step cost dominates; compare against trotter_s2 at equal exponential count",
         "Presenting Suzuki's 4th order as the optimal 4th-order formula; for two-term splittings optimized formulas (BM4M6) have smaller error constants and are not executable in OpenQEvo",
-        "Very large T/epsilon (fault-tolerant chemistry), where optimized 6th or 8th order is the literature optimum and not executable"
+        "Very high precision (error well below 1e-4) or very large T/epsilon, where trotter_s8 is cheaper at equal exponential count"
       ],
       "rationale": [
         "At equal exponential count a 4th-order formula beats 2nd order once T/epsilon is moderately large, and Ostmeyer finds Suzuki's 4th order the best unitary 4th-order scheme when the number of stages grows with system size."
@@ -147,6 +147,35 @@
         "trotter-error-commutator-scaling",
         "trotter-high-order-noise-threshold",
         "trotter-malezic-ostmeyer-8th-order-schemes"
+      ]
+    },
+    {
+      "id": "very-high-accuracy-use-eighth-order",
+      "when": [
+        "Hamiltonian is a PauliHamiltonian or decomposable into terms",
+        "target error well below about 1e-4, or long evolution time (large T/epsilon)",
+        "noiseless, fault-tolerant, or two-qubit error at or below about 1e-4 with error mitigation"
+      ],
+      "recommendation": {
+        "method": "trotter_s8",
+        "confidence": "medium",
+        "parameters": {
+          "steps": "sweep from 1 until the task's error converges; each step costs 21 trotter_s2 stages, so compare methods at equal Pauli-exponential count"
+        }
+      },
+      "avoid": [
+        "Moderate precision (around 1e-4 or above), where trotter_s4 costs about the same and trotter_s2 may suffice",
+        "Noisy hardware with two-qubit error around 1e-3, where second order was best in noisy simulation even with zero-noise extrapolation",
+        "Assuming the preprint's efficiency ranking transfers to every Hamiltonian and term ordering; validate against exact on a small instance"
+      ],
+      "rationale": [
+        "At high precision an optimized 8th-order composition needs far fewer exponentials than 2nd or 4th order; Maležič and Ostmeyer's q = 21 scheme does best when many terms are applied one by one, as in OpenQEvo's Pauli-term ordering."
+      ],
+      "key_points": [
+        "trotter-malezic-ostmeyer-8th-order-schemes",
+        "trotter-order-threshold-t-over-epsilon",
+        "trotter-optimized-high-order-formulas",
+        "trotter-high-order-noise-threshold"
       ]
     },
     {

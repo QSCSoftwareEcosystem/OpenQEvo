@@ -1,0 +1,69 @@
+{
+  "method_name": "trotter_s8",
+  "description": "Eighth-order product formula: Maležič and Ostmeyer's palindromic composition of 21 second-order stages with tabulated weights (arXiv:2611.27896, Table III), several of them negative.",
+  "source": "openqevo",
+  "applicable_hamiltonians": [
+    "Pauli sum Hamiltonians",
+    "Local Hamiltonians applied term by term",
+    "High-precision or long-time targets (error well below about 1e-4) in noiseless or fault-tolerant settings"
+  ],
+  "limitations": [
+    "21 second-order stages per step: about 21x the Pauli exponentials of trotter_s2 per step before compaction",
+    "Only pays off at high precision: in OpenQEvo checks it matches trotter_s4 at equal cost near error 1e-4 and wins below; at low precision use trotter_s2 or trotter_s4",
+    "In the paper's noisy simulation, second order beats 8th order at two-qubit error around 1e-3; higher order helps only from about 1e-4 with error mitigation",
+    "Coefficients come from a 2026 preprint with numerical, not proven, efficiency claims; order 8 is verified by the paper's construction and by OpenQEvo's convergence test",
+    "No explicit-constant commutator bound; estimate_trotter_steps supports orders 1 and 2 only",
+    "Not yet reviewed by the Algorithms Thrust"
+  ],
+  "parameters": {
+    "steps": {
+      "type": "int",
+      "description": "Number of eighth-order steps. Each step contains 21 second-order stages.",
+      "required": true,
+      "range": {
+        "min": 1
+      }
+    }
+  },
+  "execution": {
+    "implemented": true,
+    "method_name": "trotter_s8",
+    "entrypoint": "openqevo.get(\"trotter_s8\").run(terms, t, **parameters)",
+    "input_representation": [
+      "pauli_hamiltonian_v1",
+      "matrix_terms"
+    ],
+    "input_schema": "openqevo-pauli-hamiltonian/v1",
+    "result_schema": "openqevo-evolution-result/v1",
+    "required_arguments": [
+      "terms",
+      "t",
+      "steps"
+    ],
+    "backend_requirements": [
+      "classical Python runtime",
+      "NumPy/SciPy-compatible matrix operations"
+    ],
+    "returns": "EvolutionResult with a dense unitary, framework-neutral Pauli-evolution operation sequence, or compiled reference circuit plus normalized parameters, logical and compiled costs, and provenance; evolve(...) remains compatible."
+  },
+  "complexity": {
+    "gate_count": "42 * L * n Pauli-term exponentials before compaction; 42 * n * (L - 1) + 1 after merging adjacent identical terms",
+    "circuit_depth": "Backend-, connectivity-, and parallelization-dependent; OpenQEvo reports depth after compilation to its fixed logical reference basis",
+    "error_scaling": "For a fixed bounded term decomposition, global error is O(t^9/n^8); the prefactor depends on eighth-order nested commutators"
+  },
+  "references": [
+    {
+      "title": "Optimised 8th-Order Trotter-Suzuki Schemes for Quantum Simulation",
+      "authors": "M. Maležič and J. Ostmeyer",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2611.27896"
+    },
+    {
+      "title": "Construction of higher order symplectic integrators",
+      "authors": "H. Yoshida",
+      "year": 1990,
+      "doi": "10.1016/0375-9601(90)90092-3"
+    }
+  ],
+  "example_path": "examples/trotter_convergence.py"
+}

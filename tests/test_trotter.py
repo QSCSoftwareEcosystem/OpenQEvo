@@ -157,9 +157,32 @@ def test_trotter_convergence_slopes_match_expected_orders():
     assert -4.1 < slopes["trotter_s4"] < -3.9
 
 
-def test_fourth_order_operation_output_matches_dense_path():
+def test_eighth_order_composition_converges_at_order_eight():
+    weights = openqevo.operations.MALEZIC_OSTMEYER8_STAGES
+    assert len(weights) == 21
+    assert weights == tuple(reversed(weights))
+    assert abs(sum(weights) - 1.0) < 1e-15
+
     hamiltonian = openqevo.heisenberg_chain(3)
-    method = openqevo.get("trotter_s4")
+    exact = openqevo.get("exact").evolve(hamiltonian, t=1.0)
+    steps = np.array([1, 2, 4])
+    errors = [
+        np.linalg.norm(
+            openqevo.get("trotter_s8").evolve(hamiltonian, t=1.0, steps=int(r)) - exact,
+            ord=2,
+        )
+        for r in steps
+    ]
+    slope = np.polyfit(np.log(steps), np.log(errors), 1)[0]
+    assert -8.5 < slope < -7.5
+
+
+@pytest.mark.parametrize(
+    ("method_name", "stages"), [("trotter_s4", 5), ("trotter_s8", 21)]
+)
+def test_composition_operation_output_matches_dense_path(method_name, stages):
+    hamiltonian = openqevo.heisenberg_chain(3)
+    method = openqevo.get(method_name)
     dense = method.run(hamiltonian, t=0.6, steps=2)
     operations = method.run(hamiltonian, t=0.6, steps=2, representation="operations")
     terms = len(hamiltonian.terms)
@@ -167,5 +190,6 @@ def test_fourth_order_operation_output_matches_dense_path():
     np.testing.assert_allclose(
         operations.output.to_unitary(), dense.unitary, atol=1e-12
     )
-    assert operations.costs.formula_level_pauli_operations == 10 * 2 * terms
-    assert operations.costs.adjacent_merged_pauli_operations == 10 * 2 * (terms - 1) + 1
+    sweeps = 2 * stages * 2
+    assert operations.costs.formula_level_pauli_operations == sweeps * terms
+    assert operations.costs.adjacent_merged_pauli_operations == sweeps * (terms - 1) + 1

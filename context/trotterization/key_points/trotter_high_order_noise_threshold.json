@@ -12,7 +12,7 @@
     "The authors call their ZNE setting idealised: folding amplifies noise by exactly lambda = 1, 3, 5, the density-matrix simulation has no shot noise, and results are 'an optimistic estimate of what mitigation could achieve on hardware'. ZNE cannot remove Trotter error.",
     "The circuit-noise reference (zero-angle Leapfrog circuits) slightly underestimates noise because Z-type errors leave computational basis states invariant.",
     "Tension with an existing key point: trotter-order-threshold-t-over-epsilon cites Morales et al. recommending 4th order 'for smaller simulations, as in NISQ experiments'. That is a noiseless cost argument; this paper's noisy simulation finds 2nd order best at p_{2q} = 1e-3, with or without ZNE. Both statements are kept; they answer different questions (noiseless exponential count versus noisy infidelity).",
-    "OpenQEvo can execute only the n = 2 arm of this comparison (trotter_s2). trotter_s4 is Suzuki's 4th-order formula, not the n = 4 scheme benchmarked here (the authors' earlier recommendation), so the n = 4 numbers do not transfer to it directly. The noise model and ZNE are outside OpenQEvo (mitiq_zne is a planned method)."
+    "OpenQEvo executes the n = 2 arm (trotter_s2) and the n = 8 arm (trotter_s8 is the Table III scheme used here). trotter_s4 is Suzuki's 4th-order formula, not the n = 4 scheme benchmarked here (the authors' earlier recommendation), so the n = 4 numbers do not transfer to it directly; no n = 6 method exists. The noise model and ZNE are outside OpenQEvo (mitiq_zne is a planned method)."
   ],
   "implications": [
     "For current noisy hardware (two-qubit error around 1e-3), trotter_s2 is a sound executable recommendation even when a higher-order formula would win noiselessly; do not mark trotter_s2 as below the literature optimum on noise grounds alone.",
@@ -21,6 +21,7 @@
   ],
   "related_methods": [
     "trotter_s2",
+    "trotter_s8",
     "mitiq_zne",
     "exact"
   ],

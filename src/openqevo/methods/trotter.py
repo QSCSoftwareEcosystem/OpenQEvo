@@ -22,7 +22,7 @@ from openqevo.hamiltonian import (
     hamiltonian_provenance,
     term_labels,
 )
-from openqevo.operations import SUZUKI4_STAGES, trotter_operation_sequence
+from openqevo.operations import COMPOSITION_STAGES, trotter_operation_sequence
 from openqevo.registry import register
 from openqevo.result import (
     EvolutionCosts,
@@ -225,6 +225,7 @@ class TrotterFourthOrder(EvolutionMethod):
         "[S2(p dt)^2 S2((1-4p) dt) S2(p dt)^2]^n, p = 1/(4 - 4^(1/3))"
     )
     source = "openqevo"
+    order = 4
 
     def evolve(
         self,
@@ -232,7 +233,7 @@ class TrotterFourthOrder(EvolutionMethod):
         t: float,
         **params: Any,
     ) -> NDArray[np.complexfloating]:
-        """Approximate exp(-i H t) using fourth-order Suzuki.
+        """Approximate exp(-i H t) with a composition of second-order stages.
 
         Parameters
         ----------
@@ -242,13 +243,13 @@ class TrotterFourthOrder(EvolutionMethod):
             Total evolution time.
         **params
             steps : int
-                Number of fourth-order steps (required).
+                Number of composed steps (required).
         """
         steps = _step_count(params)
         matrix_terms = dense_terms(terms)
         dt = t / steps
         step_unitary = np.eye(matrix_terms[0].shape[0], dtype=complex)
-        for weight in SUZUKI4_STAGES:
+        for weight in COMPOSITION_STAGES[self.order]:
             half = weight * dt / 2
             for h_k in list(matrix_terms) + list(reversed(matrix_terms)):
                 step_unitary = expm(-1j * h_k * half) @ step_unitary
@@ -263,12 +264,15 @@ class TrotterFourthOrder(EvolutionMethod):
         representation = _result_representation(params)
         steps = _step_count(params)
         labels = term_labels(terms)
+        sweeps = 2 * len(COMPOSITION_STAGES[self.order]) * steps
         costs = EvolutionCosts(
-            formula_level_pauli_operations=10 * steps * len(labels),
-            adjacent_merged_pauli_operations=10 * steps * (len(labels) - 1) + 1,
+            formula_level_pauli_operations=sweeps * len(labels),
+            adjacent_merged_pauli_operations=sweeps * (len(labels) - 1) + 1,
         )
         if isinstance(terms, PauliHamiltonian):
-            raw_sequence = trotter_operation_sequence(terms, t, steps=steps, order=4)
+            raw_sequence = trotter_operation_sequence(
+                terms, t, steps=steps, order=self.order
+            )
             sequence = raw_sequence.compact_adjacent()
             circuit = sequence.compile_reference()
             costs = EvolutionCosts(
@@ -297,6 +301,17 @@ class TrotterFourthOrder(EvolutionMethod):
             representation=representation,
             costs=costs,
         )
+
+
+@register("trotter_s8")
+class TrotterEighthOrder(TrotterFourthOrder):
+    """Maležič-Ostmeyer 21-stage eighth-order composition."""
+
+    description = (
+        "Eighth-order composition of 21 second-order stages "
+        "(Maležič & Ostmeyer, arXiv:2611.27896, Table III)"
+    )
+    order = 8
 
 
 @register("exact")

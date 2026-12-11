@@ -9,7 +9,7 @@
     "replacing fractal Suzuki S_4/S_6/S_8 in literature comparisons"
   ],
   "limitations": [
-    "Only Suzuki's fractal 4th order is executable in OpenQEvo (trotter_s4). No optimized-coefficient, processed, or 6th-order-and-higher formula is implemented.",
+    "Executable in OpenQEvo: Suzuki's fractal 4th order (trotter_s4) and, from a later paper, Maležič and Ostmeyer's 21-stage 8th-order composition (trotter_s8). The formulas ranked here (BM4M6, PPBCM6m9, YP8m8, Y8m10b and others) are not implemented.",
     "Measured gains are constants from numerics on specific ensembles (random 64x64 two-term matrices, random fermionic Hamiltonians, L = 6 Heisenberg chains), not worst-case bounds.",
     "Error measures differ: Morales ranks by single-step eigenvalue error (dominant at long times and for phase estimation). Ostmeyer uses theoretical Eff_n plus the normalized Frobenius error of the full evolution. Rankings partly disagree (see conflicts).",
     "Ostmeyer's empirical ranking departs from Eff_n. For two stages, Blanes-Moan (q=6) beats his theoretically better q=5 scheme because of error accumulation. For many stages (Lambda ~ L), plain Suzuki 4th order (q=5) is the best unitary 4th-order scheme.",
@@ -19,7 +19,7 @@
   "implications": [
     "Never equate 'higher-order Trotter' with fractal Suzuki in recommendations or cost estimates: at 8th order the fractal S8m2 needs M=125 stages against M=17-21 for optimized formulas.",
     "When OpenQEvo's trotter_s2 is insufficient and higher order is warranted, name the optimized formula family (e.g. BM4M6 or Suzuki-4 for many-stage local circuits, PPBCM6m9, YP8m8 or Y8m10b) as non-executable literature options.",
-    "trotter_s4 is built as products of OpenQEvo's S_2 with Suzuki's weights (src/openqevo/operations.py, SUZUKI4_STAGES). Other symmetric formulas in Yoshida form (Morales Tables I-III) fit the same stage list; processed formulas and Ostmeyer's two-to-many-stage transformation do not. Validate each against exact on small systems, since stage count changes efficiency."
+    "trotter_s4 is built as products of OpenQEvo's S_2 with Suzuki's weights (src/openqevo/operations.py, COMPOSITION_STAGES), and trotter_s8 the same way with Maležič-Ostmeyer weights. Other symmetric formulas in Yoshida form (Morales Tables I-III) fit the same stage list; processed formulas and Ostmeyer's two-to-many-stage transformation do not. Validate each against exact on small systems, since stage count changes efficiency."
   ],
   "related_methods": [
     "trotter_s2",

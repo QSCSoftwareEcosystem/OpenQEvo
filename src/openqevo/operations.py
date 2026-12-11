@@ -334,6 +334,26 @@ SUZUKI4_STAGES = (
     _SUZUKI4_P,
 )
 
+# Maležič & Ostmeyer's 21-stage eighth-order composition: w_j = 2 c_j with c_j
+# from Table III (tab:scheme_q21) of arXiv:2611.27896v1; palindromic.
+_MO8_HALF = (
+    0.041644811759980006,
+    0.082401316690625129,
+    -0.100053679877075558,
+    0.056276640904364281,
+    0.054789293427501641,
+    0.052417975744997715,
+    0.202143137014514557,
+    -0.156387050011859596,
+    0.047476878333309942,
+    0.077958103121855915,
+    -0.217334854216428036,
+)
+MALEZIC_OSTMEYER8_STAGES = tuple(
+    2.0 * c for c in _MO8_HALF + tuple(reversed(_MO8_HALF[:-1]))
+)
+COMPOSITION_STAGES = {2: (1.0,), 4: SUZUKI4_STAGES, 8: MALEZIC_OSTMEYER8_STAGES}
+
 
 def trotter_operation_sequence(
     hamiltonian: PauliHamiltonian,
@@ -342,10 +362,10 @@ def trotter_operation_sequence(
     steps: int,
     order: int,
 ) -> OperationSequence:
-    """Build the exact ordered Pauli rotations for order 1, 2, or 4 formulas.
+    """Build the exact ordered Pauli rotations for order 1, 2, 4, or 8 formulas.
 
-    Order 4 is Suzuki's fractal formula, five second-order stages with weights
-    ``SUZUKI4_STAGES``.
+    Orders 4 and 8 compose second-order stages with the weights in
+    ``COMPOSITION_STAGES``.
     """
     if not isinstance(hamiltonian, PauliHamiltonian):
         raise TypeError("Operation output requires a canonical PauliHamiltonian.")
@@ -353,12 +373,14 @@ def trotter_operation_sequence(
         raise TypeError("'steps' must be an integer.")
     if steps < 1:
         raise ValueError("'steps' must be at least 1.")
-    if order not in {1, 2, 4}:
-        raise ValueError("Native operation output supports Trotter order 1, 2, or 4.")
+    if order != 1 and order not in COMPOSITION_STAGES:
+        raise ValueError(
+            "Native operation output supports Trotter order 1, 2, 4, or 8."
+        )
 
     dt = float(t) / int(steps)
     indices = range(len(hamiltonian.terms))
-    stages = SUZUKI4_STAGES if order == 4 else (1.0,)
+    stages = COMPOSITION_STAGES.get(order, ())
     schedule: list[tuple[int, float]] = []
     for _ in range(int(steps)):
         if order == 1:
