@@ -24,7 +24,8 @@ from openqevo.hamiltonian import (
 )
 from openqevo.methods.advanced import _reference_indices
 from openqevo.operations import (
-    COMPOSITION_STAGES,
+    MALEZIC_OSTMEYER8_Q30_CYCLES,
+    composition_cycles,
     corrected_trotter_operation_sequence,
     trotter_operation_sequence,
 )
@@ -232,6 +233,9 @@ class TrotterFourthOrder(EvolutionMethod):
     source = "openqevo"
     order = 4
 
+    def _cycles(self) -> tuple[tuple[float, float], ...]:
+        return composition_cycles(self.order)
+
     def evolve(
         self,
         terms: HamiltonianInput,
@@ -254,10 +258,11 @@ class TrotterFourthOrder(EvolutionMethod):
         matrix_terms = dense_terms(terms)
         dt = t / steps
         step_unitary = np.eye(matrix_terms[0].shape[0], dtype=complex)
-        for weight in COMPOSITION_STAGES[self.order]:
-            half = weight * dt / 2
-            for h_k in list(matrix_terms) + list(reversed(matrix_terms)):
-                step_unitary = expm(-1j * h_k * half) @ step_unitary
+        for forward, reverse in self._cycles():
+            for h_k in matrix_terms:
+                step_unitary = expm(-1j * h_k * forward * dt) @ step_unitary
+            for h_k in reversed(matrix_terms):
+                step_unitary = expm(-1j * h_k * reverse * dt) @ step_unitary
         return np.linalg.matrix_power(step_unitary, steps)
 
     def run(
@@ -269,14 +274,14 @@ class TrotterFourthOrder(EvolutionMethod):
         representation = _result_representation(params)
         steps = _step_count(params)
         labels = term_labels(terms)
-        sweeps = 2 * len(COMPOSITION_STAGES[self.order]) * steps
+        sweeps = 2 * len(self._cycles()) * steps
         costs = EvolutionCosts(
             formula_level_pauli_operations=sweeps * len(labels),
             adjacent_merged_pauli_operations=sweeps * (len(labels) - 1) + 1,
         )
         if isinstance(terms, PauliHamiltonian):
             raw_sequence = trotter_operation_sequence(
-                terms, t, steps=steps, order=self.order
+                terms, t, steps=steps, order=self.order, cycles=self._cycles()
             )
             sequence = raw_sequence.compact_adjacent()
             circuit = sequence.compile_reference()
@@ -319,6 +324,20 @@ class TrotterEighthOrder(TrotterFourthOrder):
     order = 8
 
 
+@register("trotter_s8_q30")
+class TrotterEighthOrderGeneric(TrotterFourthOrder):
+    """Maležič-Ostmeyer generic 30-cycle eighth-order scheme."""
+
+    description = (
+        "Eighth-order 30-cycle scheme with unequal forward and reverse sweeps "
+        "(Maležič & Ostmeyer, arXiv:2611.27896, Table IV)"
+    )
+    order = 8
+
+    def _cycles(self) -> tuple[tuple[float, float], ...]:
+        return MALEZIC_OSTMEYER8_Q30_CYCLES
+
+
 @register("trotter_s2_corrected")
 class TrotterSecondOrderCorrected(EvolutionMethod):
     """Second-order formula with a once-per-run symplectic corrector."""
@@ -328,6 +347,7 @@ class TrotterSecondOrderCorrected(EvolutionMethod):
         "(Bagherimehrab et al., arXiv:2409.08265)"
     )
     source = "openqevo"
+    order = 2
 
     def evolve(
         self,
@@ -390,15 +410,27 @@ class TrotterSecondOrderCorrected(EvolutionMethod):
             },
         )
 
-    @staticmethod
-    def _sequence(terms: HamiltonianInput, t: float, params: dict[str, Any]) -> Any:
+    def _sequence(
+        self, terms: HamiltonianInput, t: float, params: dict[str, Any]
+    ) -> Any:
         if not isinstance(terms, PauliHamiltonian):
-            raise TypeError("trotter_s2_corrected requires a PauliHamiltonian.")
+            raise TypeError(f"{self.name} requires a PauliHamiltonian.")
         steps = _step_count(params)
         reference = _reference_indices(terms, params, len(terms.terms))
         return corrected_trotter_operation_sequence(
-            terms, t, steps=steps, reference_indices=reference
+            terms, t, steps=steps, reference_indices=reference, order=self.order
         )
+
+
+@register("trotter_s4_corrected")
+class TrotterFourthOrderCorrected(TrotterSecondOrderCorrected):
+    """Suzuki fourth-order formula with a once-per-run symplectic corrector."""
+
+    description = (
+        "e^C [S4(dt)]^n e^-C for H = A + V, C = c dt^4 [A,[A,[A, V]]] "
+        "(Bagherimehrab et al., arXiv:2409.08265, Proposition 2)"
+    )
+    order = 4
 
 
 @register("exact")

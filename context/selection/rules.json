@@ -136,7 +136,8 @@
       "avoid": [
         "Perturbations of order one (alpha ~ 1), where the corrector gives no order gain",
         "Partitions whose groups do not commute internally (the method rejects them)",
-        "Single-step or very short runs, where the corrector rotations are a large relative overhead"
+        "Single-step or very short runs, where the corrector rotations are a large relative overhead",
+        "Staying with trotter_s2_corrected at high precision; trotter_s4_corrected removes the alpha-linear error of the fourth-order formula the same way"
       ],
       "rationale": [
         "A symplectic corrector applied once at each end of the run removes the alpha-linear second-order error of H = A + alpha B without ancillas."
@@ -159,13 +160,14 @@
         "method": "trotter_s4",
         "confidence": "medium",
         "parameters": {
-          "steps": "sweep from a small count until the task's error converges; each step costs about five trotter_s2 steps, so compare at equal Pauli-exponential count, not equal steps"
+          "steps": "if the terms split into two consecutive internally commuting groups, start from openqevo.estimate_trotter_steps(terms, t, epsilon=target, order=4), a loose worst-case estimate (3-4x too many steps on tested chains); otherwise sweep from a small count. Each step costs about five trotter_s2 steps, so compare at equal Pauli-exponential count"
         }
       },
       "avoid": [
         "Noisy hardware with two-qubit error around 1e-3 or worse, or shallow low-accuracy runs, where the fivefold per-step cost dominates; compare against trotter_s2 at equal exponential count",
         "Presenting Suzuki's 4th order as the optimal 4th-order formula; for two-term splittings optimized formulas (BM4M6) have smaller error constants and are not executable in OpenQEvo",
-        "Very high precision (error well below 1e-4) or very large T/epsilon, where trotter_s8 is cheaper at equal exponential count"
+        "Very high precision (error well below 1e-4) or very large T/epsilon, where trotter_s8 is cheaper at equal exponential count",
+        "Uncorrected trotter_s4 on a perturbed two-group split (H = A + alpha B, alpha << 1, groups commuting internally); use trotter_s4_corrected"
       ],
       "rationale": [
         "At equal exponential count a 4th-order formula beats 2nd order once T/epsilon is moderately large, and Ostmeyer finds Suzuki's 4th order the best unitary 4th-order scheme when the number of stages grows with system size."
@@ -175,7 +177,8 @@
         "trotter-optimized-high-order-formulas",
         "trotter-error-commutator-scaling",
         "trotter-high-order-noise-threshold",
-        "trotter-malezic-ostmeyer-8th-order-schemes"
+        "trotter-malezic-ostmeyer-8th-order-schemes",
+        "trotter-corrected-high-order-formulas"
       ]
     },
     {
@@ -195,7 +198,8 @@
       "avoid": [
         "Moderate precision (around 1e-4 or above), where trotter_s4 costs about the same and trotter_s2 may suffice",
         "Noisy hardware with two-qubit error around 1e-3, where second order was best in noisy simulation even with zero-noise extrapolation",
-        "Assuming the preprint's efficiency ranking transfers to every Hamiltonian and term ordering; validate against exact on a small instance"
+        "Assuming the preprint's efficiency ranking transfers to every Hamiltonian and term ordering; validate against exact on a small instance",
+        "Using trotter_s8 when the terms form two internally commuting groups (e.g. transverse-field Ising); trotter_s8_q30 was about 3x more accurate at equal cost there, while trotter_s8 wins for many non-commuting terms (e.g. Heisenberg)"
       ],
       "rationale": [
         "At high precision an optimized 8th-order composition needs far fewer exponentials than 2nd or 4th order; Maležič and Ostmeyer's q = 21 scheme does best when many terms are applied one by one, as in OpenQEvo's Pauli-term ordering."

@@ -19,8 +19,8 @@ method interface, registry, framework adapters, and structured context.**
 [![Maturity](https://img.shields.io/badge/Maturity-Prototype-AE1935)](#project-status)
 
 The current prototype covers exact evolution; first-, second-, fourth- and
-eighth-order product formulas with commutator-bound step estimates; a corrected
-second-order formula for perturbed Hamiltonians; a qDRIFT randomized baseline; and dense reference implementations
+eighth-order product formulas with commutator-bound step estimates; corrected
+second- and fourth-order formulas for perturbed Hamiltonians; a qDRIFT randomized baseline; and dense reference implementations
 of Krylov, interaction-picture, and annealing evolution. Optional Qiskit,
 PennyLane, and Qrack adapters provide framework integrations. The new dense
 references are experimental research tools, not hardware-scale solvers.
@@ -178,7 +178,7 @@ print("unitary shape:", approx.unitary.shape)
 ```
 
 The registry always lists the native/reference methods (`exact`, `trotter_s1`,
-`trotter_s2`, `trotter_s4`, `trotter_s8`, `trotter_s2_corrected`, and `qdrift`). Optional adapter names appear when their
+`trotter_s2`, `trotter_s4`, `trotter_s8`, `trotter_s8_q30`, `trotter_s2_corrected`, `trotter_s4_corrected`, and `qdrift`). Optional adapter names appear when their
 dependencies are installed. Existing callers can continue passing dense matrix
 terms to `evolve(...)`; see the [scientific contracts](docs/contracts.md) for
 the canonical and structured APIs.

@@ -1,0 +1,62 @@
+{
+  "method_name": "trotter_s8_q30",
+  "description": "Eighth-order product formula: Maležič and Ostmeyer's generic 30-cycle scheme (arXiv:2611.27896, Table IV). Not a composition of second-order steps: each cycle is a forward sweep over the terms at c_j dt followed by a reversed sweep at d_j dt, with d_j = c_{31-j}.",
+  "source": "openqevo",
+  "applicable_hamiltonians": [
+    "Pauli sum Hamiltonians whose terms form two internally commuting groups (two-group or global ordering), e.g. transverse-field Ising",
+    "High-precision or long-time targets (error well below about 1e-4) in noiseless or fault-tolerant settings"
+  ],
+  "limitations": [
+    "30 cycles per step: about 30x the Pauli exponentials of trotter_s2 per step before compaction",
+    "Best in a two-group ordering: in OpenQEvo checks at equal cost it is about 3x more accurate than trotter_s8 on a transverse-field Ising chain, but about 4x less accurate on a Heisenberg chain, where trotter_s8 should be preferred",
+    "Less uniform coefficients (x-bar = 1.22) than trotter_s8 (0.69); the paper links uniformity to better error accumulation with many term-by-term stages",
+    "Coefficients come from a 2026 preprint with numerical, not proven, efficiency claims",
+    "No explicit-constant commutator bound is published for order 8; estimate_trotter_steps supports orders 1, 2 and 4 only",
+    "Not yet reviewed by the Algorithms Thrust"
+  ],
+  "parameters": {
+    "steps": {
+      "type": "int",
+      "description": "Number of eighth-order steps. Each step contains 30 forward-and-reverse sweep cycles.",
+      "required": true,
+      "range": {
+        "min": 1
+      }
+    }
+  },
+  "execution": {
+    "implemented": true,
+    "method_name": "trotter_s8_q30",
+    "entrypoint": "openqevo.get(\"trotter_s8_q30\").run(terms, t, **parameters)",
+    "input_representation": [
+      "pauli_hamiltonian_v1",
+      "matrix_terms"
+    ],
+    "input_schema": "openqevo-pauli-hamiltonian/v1",
+    "result_schema": "openqevo-evolution-result/v1",
+    "required_arguments": [
+      "terms",
+      "t",
+      "steps"
+    ],
+    "backend_requirements": [
+      "classical Python runtime",
+      "NumPy/SciPy-compatible matrix operations"
+    ],
+    "returns": "EvolutionResult with a dense unitary, framework-neutral Pauli-evolution operation sequence, or compiled reference circuit plus normalized parameters, logical and compiled costs, and provenance; evolve(...) remains compatible."
+  },
+  "complexity": {
+    "gate_count": "60 * L * n Pauli-term exponentials before compaction; 60 * n * (L - 1) + 1 after merging adjacent identical terms",
+    "circuit_depth": "Backend-, connectivity-, and parallelization-dependent; OpenQEvo reports depth after compilation to its fixed logical reference basis",
+    "error_scaling": "For a fixed bounded term decomposition, global error is O(t^9/n^8); the prefactor depends on eighth-order nested commutators"
+  },
+  "references": [
+    {
+      "title": "Optimised 8th-Order Trotter-Suzuki Schemes for Quantum Simulation",
+      "authors": "M. Maležič and J. Ostmeyer",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2611.27896"
+    }
+  ],
+  "example_path": "examples/trotter_convergence.py"
+}

@@ -15,7 +15,7 @@
   ],
   "implications": [
     "OpenQEvo's trotter_s1 applies terms in input order each step, and trotter_s2 applies a forward half-step sweep followed by a reversed half-step sweep. These match the S_1 and S_2 of Propositions 15 and 16, with OpenQEvo term index k corresponding to gamma = k + 1, so the bounds apply directly to the circuits OpenQEvo builds for a given term order.",
-    "Before running a steps sweep, a recommender can estimate the number of steps from the bound. For trotter_s1, the total error is at most (t^2/(2r)) times the commutator sum; for trotter_s2, at most (t^3/r^2) times [(1/12)(first sum) + (1/24)(second sum)] of Proposition 16. openqevo.estimate_trotter_steps and trotter_error_bound (src/openqevo/workloads.py) implement this for PauliHamiltonian input, bounding each nested-commutator spectral norm by the coefficient 1-norm of its Pauli expansion, so the result remains an upper bound. Treat it as an upper estimate and confirm against exact evolution on small instances.",
+    "Before running a steps sweep, a recommender can estimate the number of steps from the bound. For trotter_s1, the total error is at most (t^2/(2r)) times the commutator sum; for trotter_s2, at most (t^3/r^2) times [(1/12)(first sum) + (1/24)(second sum)] of Proposition 16. openqevo.estimate_trotter_steps and trotter_error_bound (src/openqevo/workloads.py) implement this for PauliHamiltonian input, bounding each nested-commutator spectral norm by the coefficient 1-norm of its Pauli expansion, so the result remains an upper bound. Treat it as an upper estimate and confirm against exact evolution on small instances. For trotter_s4 on two consecutive internally commuting term groups, the same functions use the two-summand fourth-order bound (prop:pf4_bound_2term, Appendix append:pf2k), which the paper does not prove tight; Derived, not stated in the paper: on 4- to 6-site Ising chains and the two-term X + Z case that bound was 75 to 350 times the true error.",
     "With matrix_terms input, the caller chooses the grouping, for example commuting groups or a T+V split, and the bounds apply to those groups. That route produces a dense unitary only, not a circuit.",
     "Because the bounds depend on ordering, term ordering is a legitimate tuning knob for prefactors when steps are tight. It does not change the asymptotic step-count scaling."
   ],
@@ -44,6 +44,11 @@
       "source": "../raw_data/arxiv_2012.09194/source.json",
       "locator": "Sec. 2.1 (sec:prelim_pf), Eqs. (pf1_error) and (pf2_error)",
       "note": "Independent restatement of the exact integral representations of first- and second-order Trotter error for a two-term split, as nested commutators conjugated by exponentials."
+    },
+    {
+      "source": "../raw_data/arxiv_1912.08854/source.json",
+      "locator": "Appendix append:pf2k 'Higher-order error bounds with small prefactors', proposition labelled prop:pf4_bound_2term (two summands) and the paragraph after prop:pf4_bound_3term",
+      "note": "Explicit fourth-order Suzuki bound for H = A + B with eight nested-commutator coefficients (0.0047 to 0.0284); the paper states it has no rigorous tightness proof for these bounds."
     }
   ]
 }

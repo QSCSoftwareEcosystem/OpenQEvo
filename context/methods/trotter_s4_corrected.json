@@ -1,0 +1,66 @@
+{
+  "method_name": "trotter_s4_corrected",
+  "description": "Suzuki fourth-order product formula with a once-per-run symplectic corrector for H = A + V: U = e^C [S4(dt)]^n e^-C with C = c dt^4 [A,[A,[A, V]]], c given in closed form (Bagherimehrab et al., Proposition 2). For a small perturbation V the alpha-linear fourth-order error is removed, leaving O(alpha^2 dt^4 t + alpha dt^6 t).",
+  "source": "openqevo",
+  "applicable_hamiltonians": [
+    "Pauli sum Hamiltonians H = A + V with a small perturbation V (weak field, weak coupling or weak hopping)",
+    "Partitions where A and V each consist of mutually commuting terms (diagonal versus off-diagonal, field versus coupling, even versus odd bonds)",
+    "Long runs with many steps, where the once-per-run corrector cost is amortized"
+  ],
+  "limitations": [
+    "Requires PauliHamiltonian input; each group must commute internally, otherwise the method raises",
+    "Gain scales roughly as 1/alpha: about 6x at alpha = 0.1 and 40x at alpha = 0.01 over trotter_s4 in OpenQEvo checks; no order gain for alpha of order 1",
+    "The corrector e^C is applied as a product of Pauli rotations of [A,[A,[A, V]]], whose words can have higher weight than the Hamiltonian terms",
+    "Corrector rotations use term_index values past the Hamiltonian's terms; their words and coefficients are listed in the operation sequence metadata under corrector_terms",
+    "Not yet reviewed by the Algorithms Thrust"
+  ],
+  "parameters": {
+    "steps": {
+      "type": "int",
+      "description": "Number of Trotter steps. Higher values give better accuracy at the cost of more gate operations.",
+      "required": true,
+      "range": {
+        "min": 1
+      }
+    },
+    "reference_term_indices": {
+      "type": "list[int]",
+      "description": "Indices of the dominant group A, applied outermost. Defaults to the diagonal (I/Z) terms; the remaining terms form V.",
+      "required": false
+    }
+  },
+  "execution": {
+    "implemented": true,
+    "method_name": "trotter_s4_corrected",
+    "entrypoint": "openqevo.get(\"trotter_s4_corrected\").run(terms, t, **parameters)",
+    "input_representation": [
+      "pauli_hamiltonian_v1"
+    ],
+    "input_schema": "openqevo-pauli-hamiltonian/v1",
+    "result_schema": "openqevo-evolution-result/v1",
+    "required_arguments": [
+      "terms",
+      "t",
+      "steps"
+    ],
+    "backend_requirements": [
+      "classical Python runtime",
+      "NumPy/SciPy-compatible matrix operations"
+    ],
+    "returns": "EvolutionResult with a dense unitary, framework-neutral Pauli-evolution operation sequence, or compiled reference circuit plus normalized parameters, logical and compiled costs, and provenance; evolve(...) remains compatible."
+  },
+  "complexity": {
+    "gate_count": "10 * L * n Pauli-term exponentials before compaction plus twice the number of Pauli words in [A,[A,[A, V]]], once per run",
+    "circuit_depth": "Backend-, connectivity-, and parallelization-dependent; OpenQEvo reports depth after compilation to its fixed logical reference basis",
+    "error_scaling": "O(alpha^2 dt^4 t + alpha dt^6 t) for H = A + alpha B versus O(alpha dt^4 t) for uncorrected S4 (Bagherimehrab et al., Proposition 2)"
+  },
+  "references": [
+    {
+      "title": "Faster Algorithmic Quantum and Classical Simulations by Corrected Product Formulas",
+      "authors": "M. Bagherimehrab, L. Mantilla Calderon, D. W. Berry, et al.",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2409.08265"
+    }
+  ],
+  "example_path": "examples/trotter_convergence.py"
+}

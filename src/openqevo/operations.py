@@ -355,6 +355,48 @@ MALEZIC_OSTMEYER8_STAGES = tuple(
 )
 COMPOSITION_STAGES = {2: (1.0,), 4: SUZUKI4_STAGES, 8: MALEZIC_OSTMEYER8_STAGES}
 
+# Maležič & Ostmeyer's generic 30-cycle eighth-order scheme, Table IV
+# (tab:scheme_q30) of arXiv:2611.27896v1. Not a composition: cycle j is a forward
+# sweep at c_j dt then a reversed sweep at d_j dt, with d_j = c_{31-j}.
+_MO8_Q30_C = (
+    0.026395999625833815,
+    -0.23368437975842105,
+    -0.34705147076356707,
+    -0.27449310945515354,
+    0.061094592879806627,
+    0.08045281377441127,
+    -0.06356881142069923,
+    0.07902670077056428,
+    0.05925856965371909,
+    0.10102877833086324,
+    -0.16472420248229291,
+    -0.15355450390589895,
+    0.1074858505569233,
+    -0.1328670871737798,
+    -0.07476098157092292,
+    0.15360983412329224,
+    0.024200829485005276,
+    -0.15577166139729443,
+    0.08989700156439544,
+    0.18530949236760524,
+    0.09320066610465938,
+    0.0923334751956375,
+    0.05072439654621247,
+    0.057234606768893276,
+    -0.11475317241414112,
+    0.03362000528279792,
+    0.21767280041177003,
+    0.34459986864658837,
+    0.28694967587741144,
+    0.0711334223757796,
+)
+MALEZIC_OSTMEYER8_Q30_CYCLES = tuple(zip(_MO8_Q30_C, reversed(_MO8_Q30_C)))
+
+
+def composition_cycles(order: int) -> tuple[tuple[float, float], ...]:
+    """(forward, reverse) sweep fractions of dt for a composition of order 2, 4, 8."""
+    return tuple((w / 2.0, w / 2.0) for w in COMPOSITION_STAGES[order])
+
 
 def trotter_operation_sequence(
     hamiltonian: PauliHamiltonian,
@@ -362,11 +404,13 @@ def trotter_operation_sequence(
     *,
     steps: int,
     order: int,
+    cycles: Sequence[tuple[float, float]] | None = None,
 ) -> OperationSequence:
     """Build the exact ordered Pauli rotations for order 1, 2, 4, or 8 formulas.
 
-    Orders 4 and 8 compose second-order stages with the weights in
-    ``COMPOSITION_STAGES``.
+    Each step is a list of cycles: a forward sweep over the terms at ``f * dt``
+    then a reversed sweep at ``r * dt``. By default orders 2, 4 and 8 use the
+    compositions in ``COMPOSITION_STAGES``; ``cycles`` overrides them.
     """
     if not isinstance(hamiltonian, PauliHamiltonian):
         raise TypeError("Operation output requires a canonical PauliHamiltonian.")
@@ -374,23 +418,23 @@ def trotter_operation_sequence(
         raise TypeError("'steps' must be an integer.")
     if steps < 1:
         raise ValueError("'steps' must be at least 1.")
-    if order != 1 and order not in COMPOSITION_STAGES:
+    if order != 1 and cycles is None and order not in COMPOSITION_STAGES:
         raise ValueError(
             "Native operation output supports Trotter order 1, 2, 4, or 8."
         )
 
     dt = float(t) / int(steps)
     indices = range(len(hamiltonian.terms))
-    stages = COMPOSITION_STAGES.get(order, ())
+    if cycles is None and order != 1:
+        cycles = composition_cycles(order)
     schedule: list[tuple[int, float]] = []
     for _ in range(int(steps)):
         if order == 1:
             schedule.extend((index, dt) for index in indices)
             continue
-        for weight in stages:
-            half = weight * dt / 2.0
-            schedule.extend((index, half) for index in indices)
-            schedule.extend((index, half) for index in reversed(indices))
+        for forward, reverse in cycles:
+            schedule.extend((index, forward * dt) for index in indices)
+            schedule.extend((index, reverse * dt) for index in reversed(indices))
 
     operations = tuple(
         _operation_from_term(hamiltonian, term_index, operation_time)
@@ -409,21 +453,35 @@ def trotter_operation_sequence(
     )
 
 
+# Bagherimehrab et al. Proposition 2 (prop:CPF4), Eq. (constants).
+_S = 1.0 / (4.0 - 4.0 ** (1.0 / 3.0))
+CPF4_CORRECTOR_CONSTANT = (
+    7.0 / 5760.0 * (4.0 * _S**5 + (1.0 - 4.0 * _S) ** 5)
+    + (_S * (1.0 - 2.0 * _S) * (1.0 - 3.0 * _S) * (1.0 - 4.0 * _S) * (1.0 - 5.0 * _S))
+    / 72.0
+)
+
+
 def corrected_trotter_operation_sequence(
     hamiltonian: PauliHamiltonian,
     t: float,
     *,
     steps: int,
     reference_indices: Sequence[int],
+    order: int = 2,
 ) -> OperationSequence:
-    """Second-order formula with a symplectic corrector for H = A + V.
+    """Second- or fourth-order formula with a symplectic corrector, H = A + V.
 
-    ``U = e^C S2(dt)^steps e^-C`` with ``C = (dt^2/24)[A, V]`` and the
-    reference terms A outermost (Bagherimehrab et al., arXiv:2409.08265,
-    Sec. 3.2). Each group must commute internally. ``e^C`` is applied as one
-    product of Pauli rotations of the expansion of ``[A, V]``; its splitting
-    error is second order in C and is paid once per run.
+    ``U = e^C S(dt)^steps e^-C`` with the reference terms A outermost
+    (Bagherimehrab et al., arXiv:2409.08265): for order 2 ``S = S2`` and
+    ``C = (dt^2/24)[A, V]`` (Sec. 3.2); for order 4 ``S`` is Suzuki's S4 and
+    ``C = c dt^4 [A,[A,[A, V]]]`` (Proposition 2, ``CPF4_CORRECTOR_CONSTANT``).
+    Each group must commute internally. ``e^C`` is applied as one product of
+    Pauli rotations of the corrector's Pauli expansion; its splitting error is
+    second order in C and is paid once per run.
     """
+    if order not in {2, 4}:
+        raise ValueError("Corrected formulas support order 2 or 4.")
     if not isinstance(hamiltonian, PauliHamiltonian):
         raise TypeError("Operation output requires a canonical PauliHamiltonian.")
     if isinstance(steps, bool) or not isinstance(steps, Integral) or steps < 1:
@@ -446,11 +504,12 @@ def corrected_trotter_operation_sequence(
             )
 
     dt = float(t) / int(steps)
-    half = dt / 2.0
+    ordered = reference + perturbation
     schedule: list[tuple[int, float]] = []
     for _ in range(int(steps)):
-        schedule.extend((index, half) for index in reference + perturbation)
-        schedule.extend((index, half) for index in reversed(reference + perturbation))
+        for forward, reverse in composition_cycles(order):
+            schedule.extend((index, forward * dt) for index in ordered)
+            schedule.extend((index, reverse * dt) for index in reversed(ordered))
     s2_operations = [
         _operation_from_term(hamiltonian, index, time) for index, time in schedule
     ]
@@ -458,11 +517,16 @@ def corrected_trotter_operation_sequence(
     def group_sum(group: tuple[int, ...]) -> dict[str, complex]:
         return {words[i]: complex(hamiltonian.terms[i].coefficient) for i in group}
 
-    # [A, V] = iK with K Hermitian, so e^C = exp(-i (-dt^2/24) K).
-    commutator = _pauli_commutator(group_sum(reference), group_sum(perturbation))
+    # The nested commutator is iK with K Hermitian, so e^C = exp(-i (-scale) K).
+    a_terms = group_sum(reference)
+    commutator = _pauli_commutator(a_terms, group_sum(perturbation))
+    if order == 2:
+        corrector_time = dt * dt / 24.0
+    else:
+        commutator = _pauli_commutator(a_terms, _pauli_commutator(a_terms, commutator))
+        corrector_time = CPF4_CORRECTOR_CONSTANT * dt**4
     corrector = [(word, value.imag) for word, value in commutator.items()]
     corrector = [(word, k) for word, k in corrector if abs(k) > 1e-14]
-    corrector_time = dt * dt / 24.0
     qubit_order = hamiltonian.terms[0].qubit_order or ()
     corrector_operations = [
         PauliEvolutionOperation(
@@ -489,7 +553,7 @@ def corrected_trotter_operation_sequence(
         operations=tuple(inverse + s2_operations + corrector_operations),
         metadata={
             "method_family": "corrected-trotter-suzuki",
-            "order": 2,
+            "order": order,
             "steps": int(steps),
             "evolution_time": float(t),
             "hamiltonian_sha256": hamiltonian.sha256,

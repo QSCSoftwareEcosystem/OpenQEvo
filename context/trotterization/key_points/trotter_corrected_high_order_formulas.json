@@ -11,16 +11,19 @@
     "Error statements are asymptotic O(.) in the spectral norm without explicit prefactors; the paper notes high-order formulas have prefactors that grow rapidly with 2k (Sec. 8).",
     "Derived, not stated in the paper: the symmetric-corrected PF2 is P(a) S_2 P(a) with P(a) = S_2(a lambda) S_2(-2a lambda) S_2(a lambda), i.e. 7 S_2 stages per step for an O(|lambda|^5) local error, versus 5 S_2 stages for Suzuki's 5-stage S_4 of the same order; the paper does not compare against S_4 or optimized fourth-order formulas at equal exponential count.",
     "Eq. (Csym_base) writes the symmetric corrector as e^{C_sym} S_2 e^{-C_sym}, whereas the symmetric-corrector definition Eq. (symC) is e^{C} e^{K} e^{C}; the sign of the second factor is inconsistent as printed. Checked numerically: e^{C_sym} S_2 e^{+C_sym} has O(|lambda|^5) error, while the printed e^{C_sym} S_2 e^{-C_sym} leaves O(|lambda|^3), so e^{+C_sym} is meant.",
-    "Sec. 3.4.2 first says all intermediate correctors of the recursive perturbed CPF2k cancel (additive cost), then that this construction adds a multiplicative factor; the correctors of stages with different time arguments differ, so they do not cancel and the multiplicative statement is the consistent one. Proposition 2's constant c was recomputed numerically (agrees to 3e-4 relative) and its CPF4 error scales as alpha^2.", "Compilation of ad_A^3 and higher nested commutators needs the linear-system construction of Proposition 4 (prop:high_oerdr_comp) and Table 4; this is more involved than the PF1/PF2 correctors.",
-    "Not executable in OpenQEvo (trotter_s4 is an uncorrected Suzuki S_4). Assemblable in principle from signed-time trotter_s2 runs on the [A, B]-ordered Hamiltonian plus compiled corrector exponentials, untested."
+    "Sec. 3.4.2 first says all intermediate correctors of the recursive perturbed CPF2k cancel (additive cost), then that this construction adds a multiplicative factor; the correctors of stages with different time arguments differ, so they do not cancel and the multiplicative statement is the consistent one. Proposition 2's constant c was recomputed numerically (agrees to 3e-4 relative) and its CPF4 error scales as alpha^2.",
+    "Compilation of ad_A^3 and higher nested commutators needs the linear-system construction of Proposition 4 (prop:high_oerdr_comp) and Table 4; this is more involved than the PF1/PF2 correctors.",
+    "Proposition 2 (symplectic CPF4) is executable in OpenQEvo as trotter_s4_corrected (src/openqevo/operations.py, CPF4_CORRECTOR_CONSTANT), with e^{+-C} applied as Pauli rotations of the Pauli expansion of [A,[A,[A, V]]] rather than through Proposition 4 compilations. Derived, not stated in the paper: on a 5-site transverse-field Ising chain (couplings as A, field scaled by alpha, t = 2, 10 steps) it matches the exact-e^C error, 1.2e-6 at alpha = 0.1 and 1.7e-8 at alpha = 0.01 against 6.8e-6 and 6.7e-7 for trotter_s4, for 16 extra rotations per run. The Theorem 1 and 2 recursions, the non-perturbed symmetric corrector and the Yoshida-type correctors are not implemented."
   ],
   "implications": [
     "Rank below the PF2 symplectic corrector (trotter-symplectic-corrector-perturbed) for OpenQEvo: higher effort, and for alpha = 1 the gain must be checked against trotter_s4 and optimized formulas (trotter-optimized-high-order-formulas) at equal exponential count.",
-    "With trotter_s4 available, Proposition 2's CPF4 corrector (one-time cost) is the natural next step for perturbed two-group Hamiltonians."
+    "trotter_s4_corrected implements Proposition 2; prefer it over trotter_s2_corrected when the target error is small enough that fourth order wins at equal exponential count."
   ],
   "related_methods": [
-    "trotter_s2",
-    "trotter_s4"
+    "trotter_s4_corrected",
+    "trotter_s2_corrected",
+    "trotter_s4",
+    "trotter_s2"
   ],
   "evidence": [
     {
