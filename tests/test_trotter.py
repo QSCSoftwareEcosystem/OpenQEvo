@@ -193,3 +193,73 @@ def test_composition_operation_output_matches_dense_path(method_name, stages):
     sweeps = 2 * stages * 2
     assert operations.costs.formula_level_pauli_operations == sweeps * terms
     assert operations.costs.adjacent_merged_pauli_operations == sweeps * (terms - 1) + 1
+
+
+def _perturbed_ising(alpha):
+    base = openqevo.transverse_field_ising(5)
+    return openqevo.PauliHamiltonian(
+        identifier=f"perturbed-ising-{alpha}",
+        terms=tuple(
+            openqevo.PauliTerm(
+                term.coefficient * (alpha if "X" in term.pauli_word else 1.0),
+                term.pauli_word,
+            )
+            for term in base.terms
+        ),
+    )
+
+
+def test_symplectic_corrector_removes_alpha_linear_error():
+    # Default reference group: the diagonal ZZ couplings; perturbation: the X field.
+    errors = {}
+    for alpha in (0.1, 0.01):
+        hamiltonian = _perturbed_ising(alpha)
+        exact = openqevo.get("exact").evolve(hamiltonian, t=2.0)
+        errors[alpha] = [
+            np.linalg.norm(
+                openqevo.get(name).evolve(hamiltonian, t=2.0, steps=20) - exact, ord=2
+            )
+            for name in ("trotter_s2", "trotter_s2_corrected")
+        ]
+    plain, corrected = errors[0.01]
+    assert corrected < plain / 20
+    # Plain error is linear in alpha, corrected error close to quadratic.
+    assert errors[0.1][1] / corrected > 50
+
+
+def test_corrected_operations_match_exact_corrector_formula():
+    from scipy.linalg import expm
+
+    hamiltonian = _perturbed_ising(0.1)
+    reference = [
+        i for i, term in enumerate(hamiltonian.terms) if "X" not in term.pauli_word
+    ]
+    a = sum(hamiltonian.terms[i].to_matrix() for i in reference)
+    v = hamiltonian.to_matrix() - a
+    dt = 2.0 / 10
+    step = expm(-1j * a * dt / 2) @ expm(-1j * v * dt) @ expm(-1j * a * dt / 2)
+    c = dt**2 / 24 * (a @ v - v @ a)
+    expected = expm(c) @ np.linalg.matrix_power(step, 10) @ expm(-c)
+
+    method = openqevo.get("trotter_s2_corrected")
+    result = method.run(hamiltonian, t=2.0, steps=10, representation="operations")
+    np.testing.assert_allclose(result.output.to_unitary(), expected, atol=1e-6)
+    assert result.parameters["reference_term_indices"] == reference
+    circuit = method.run(hamiltonian, t=2.0, steps=10, representation="circuit")
+    assert circuit.costs.circuit_depth > 0
+
+
+def test_corrected_formula_rejects_invalid_partitions():
+    method = openqevo.get("trotter_s2_corrected")
+    hamiltonian = openqevo.heisenberg_chain(3)
+    with pytest.raises(ValueError, match="commute internally"):
+        method.run(hamiltonian, t=1.0, steps=2, reference_term_indices=[0, 1])
+    with pytest.raises(ValueError, match="must not be empty"):
+        method.run(
+            hamiltonian,
+            t=1.0,
+            steps=2,
+            reference_term_indices=list(range(len(hamiltonian.terms))),
+        )
+    with pytest.raises(TypeError, match="PauliHamiltonian"):
+        method.evolve([SIGMA_X, SIGMA_Z], t=1.0, steps=2)

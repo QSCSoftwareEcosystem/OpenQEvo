@@ -98,7 +98,7 @@
         "Large simulation-time-to-error ratios (fault-tolerant chemistry); use trotter_s8 or trotter_s4 there",
         "Equating higher-order Trotter with fractal Suzuki recursions in cost comparisons",
         "Switching to higher order on hardware with two-qubit error around 1e-3 or worse; second order was best there in noisy simulation, even with zero-noise extrapolation",
-        "Uncorrected trotter_s2 on a perturbed two-group split (H = A + alpha B, alpha << 1) without noting that a once-per-run symplectic corrector removes the alpha-linear error; the corrector is user-built, not an OpenQEvo method"
+        "Uncorrected trotter_s2 on a perturbed two-group split (H = A + alpha B, alpha << 1); use trotter_s2_corrected, which removes the alpha-linear error for a once-per-run cost"
       ],
       "rationale": [
         "Second-order symmetric product formulas reduce leading error terms at higher per-step cost."
@@ -116,6 +116,35 @@
         "trotter-high-order-noise-threshold",
         "trotter-symplectic-corrector-perturbed",
         "trotter-norm-aware-lambda-second-order"
+      ]
+    },
+    {
+      "id": "perturbed-two-group-use-corrected-second-order",
+      "when": [
+        "Hamiltonian is a PauliHamiltonian H = A + V with a small perturbation V (alpha << 1)",
+        "A and V each consist of mutually commuting terms",
+        "many Trotter steps are needed, so a once-per-run cost is amortized"
+      ],
+      "recommendation": {
+        "method": "trotter_s2_corrected",
+        "confidence": "medium",
+        "parameters": {
+          "steps": "sweep until the task's error converges; expect roughly 1/alpha smaller error than trotter_s2 at the same steps",
+          "reference_term_indices": "indices of the dominant group A; the default is the diagonal I/Z terms"
+        }
+      },
+      "avoid": [
+        "Perturbations of order one (alpha ~ 1), where the corrector gives no order gain",
+        "Partitions whose groups do not commute internally (the method rejects them)",
+        "Single-step or very short runs, where the corrector rotations are a large relative overhead"
+      ],
+      "rationale": [
+        "A symplectic corrector applied once at each end of the run removes the alpha-linear second-order error of H = A + alpha B without ancillas."
+      ],
+      "key_points": [
+        "trotter-symplectic-corrector-perturbed",
+        "trotter-corrected-high-order-formulas",
+        "trotter-norm-aware-partial-strang"
       ]
     },
     {
@@ -302,7 +331,7 @@
         "OpenQEvo provides an executable dense midpoint interaction-picture reference for a split H = H0 + V.",
         "For canonical Pauli input, diagonal I/Z terms define H0 by default; callers can select reference term indices explicitly.",
         "Trotter and qDRIFT remain useful executable baselines when no useful reference split is available.",
-        "When H0 is cheap to exponentiate and the perturbation is small, corrected or norm-aware product formulas on the same H0/V split are ancilla-free circuit alternatives, assembled from Pauli rotations by the user."
+        "When H0 and the perturbation each commute internally and the perturbation is small, trotter_s2_corrected on the same H0/V split is an executable, ancilla-free circuit alternative; norm-aware formulas remain user-built."
       ],
       "key_points": [
         "trotter-alternatives-and-hybrid-methods",
