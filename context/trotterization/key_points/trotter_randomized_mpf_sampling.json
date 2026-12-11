@@ -1,0 +1,42 @@
+{
+  "id": "trotter-randomized-mpf-sampling",
+  "concept": "Randomized sampling implements an operator-level multi-product formula for observables with one control qubit and no amplitude amplification, at a shot cost growing as the fourth power of the coefficient 1-norm",
+  "summary": "Faehrmann et al. estimate $\\mathrm{tr}(OU\\rho U^\\dagger)$ from an operator-level linear combination $\\Xi V = \\sum_k C_kV_k \\approx U$, $p_k = |C_k|/\\Xi$, $\\Xi = \\sum_k|C_k|$ (resolution factor), signs absorbed into $V_k$. Algorithm 1 prepares $|+\\rangle\\langle+|\\otimes\\rho$, applies an anti-controlled $V_\\circ$ and a controlled $V_\\bullet$ drawn i.i.d. from $\\{p_k, V_k\\}$, and measures $X\\otimes O$; the single-shot mean is $\\mathrm{tr}(OV\\rho V^\\dagger)$. If $\\|\\Xi V - U\\| \\le \\varepsilon$, then $N \\ge 2\\|O\\|^2\\ln(2/\\delta)\\,\\Xi^4/\\varepsilon^2$ repetitions give $|\\tfrac{\\Xi^2}{N}\\sum_j o_j - \\mathrm{tr}(OU\\rho U^\\dagger)| \\le (1+3\\|O\\|)\\varepsilon$ with probability at least $1-\\delta$ (Theorem 'Approximating unitaries with a finite number of measurements', via Hoeffding and Lemma 'Closeness of expectation values'). The circuit depth is that of one product formula per branch, without oblivious amplitude amplification, but repeating short-time blocks $r$ times multiplies the resolution, so the overhead is exponential in $r$; the method targets short-time, few-repetition evolution on early fault-tolerant devices.",
+  "applies_to": [
+    "time-evolved expectation values, not state preparation",
+    "devices with controlled time evolution of each term and one control qubit",
+    "short total times or few repetitions, where Xi^r stays small"
+  ],
+  "limitations": [
+    "Needs controlled and anti-controlled product-formula circuits and a joint X (control) times O measurement; the paper assumes oracle access to controlled e^{-i h_k t}.",
+    "Shot cost: N scales with Xi^4 for fixed accuracy in tr(O U rho U^dagger) (Theorem above), but Table I lists the 'sampling overhead' as Xi^2 (the factor multiplying the estimator); the two are not reconciled in the text.",
+    "The overhead is exponential in the number of repetitions r (Xi^r per run), so long times are impractical (Sec. III.A, Sec. VI).",
+    "Different object from the classical MPF combination of Zhuk et al. (trotter-multiproduct-classical-combination): that combines tr(O rho_{k_i}) of separately run circuits (state-level, no ancilla), whereas this samples cross terms V_i rho V_j^dagger and implements the operator-level MPF.",
+    "Not executable in OpenQEvo: OperationSequence (src/openqevo/operations.py) holds only uncontrolled Pauli rotations and there is no Hadamard-test or ancilla-measurement path. A dense, noiseless check is assemblable: build V_k from trotter_s2 or trotter_s1 dense unitaries at signed times (negative t is accepted) and evaluate Xi^2 tr(O V rho V^dagger) directly, with no sampling."
+  ],
+  "implications": [
+    "Do not recommend randomized MPF sampling as executable. If a user needs MPF accuracy for observables without ancillas, point to the classical state-level combination (trotter-multiproduct-classical-combination) instead.",
+    "When quoting any MPF for observables, report Xi = sum |C_k| and the shot scaling Xi^4/epsilon^2 per repetition block."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2101.07808/source.json",
+      "locator": "Sec. III.A 'The randomized sampling framework', Algorithm 1 (algo:random_sampling), Fig. (sampling_algo), Corollary 'Sample mean convergence', Theorem 'Randomized implementation of sums of unitaries', Eq. (measurement_resolution), Theorem 'Approximating unitaries with a finite number of measurements' Eq. (approx_time_evolution)",
+      "note": "Protocol, resolution factor Xi, exponential growth with repetitions, and the N >= 2 ||O||^2 ln(2/delta) Xi^4 / epsilon^2 guarantee."
+    },
+    {
+      "source": "../raw_data/arxiv_2101.07808/source.json",
+      "locator": "Sec. IV.A 'Randomized sampling', Eqs. (quantum_average), (classical_average), Lemma 'Closeness of expectation values' (lem:operator_diamond), proofs of both theorems",
+      "note": "Derivation of the estimator mean, Hoeffding bound and the 3 epsilon ||O|| bias term."
+    },
+    {
+      "source": "../raw_data/arxiv_2101.07808/source.json",
+      "locator": "Table I (tab:compare_methods); Sec. VI 'Discussion and conclusion'",
+      "note": "Sampling overhead listed as (sum |C_q|)^2; framework avoids oblivious amplitude amplification; exponential penalty in repetitions; targets early fault-tolerant devices."
+    }
+  ]
+}

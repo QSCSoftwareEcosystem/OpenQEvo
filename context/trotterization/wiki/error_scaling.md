@@ -30,7 +30,10 @@ Hamiltonians (`trotter-pf1-destructive-interference`), and local observables
 stay accurate for all times below a sharp, model-dependent step-size threshold
 (`trotter-local-observable-step-threshold`). A step count validated on typical
 inputs does not certify a structured input such as a ground state or
-`|0...0>`.
+`|0...0>`. Re-weighting each first-order step to cancel the accumulated error
+improves first order to O(1/N^2), but needs dense classical precomputation and
+a commutator-closed term set, so it suits few-qubit control rather than
+many-body simulation (`trotter-scheduled-variable-weights`).
 
 ## Practical checks
 

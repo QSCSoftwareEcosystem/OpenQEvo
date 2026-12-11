@@ -1,0 +1,18 @@
+{
+  "arxiv_id": "2101.07808v5",
+  "title": "Randomizing multi-product formulas for Hamiltonian simulation",
+  "authors": [
+    "Paul K. Faehrmann",
+    "Mark Steudtner",
+    "Richard Kueng",
+    "Maria Kieferova",
+    "Jens Eisert"
+  ],
+  "published": "2021-01-19T19:00:23Z",
+  "doi": "10.22331/q-2022-09-19-806",
+  "journal_ref": "Quantum 6, 806 (2022)",
+  "abs_url": "http://arxiv.org/abs/2101.07808v5",
+  "fulltext": "fulltext.tex",
+  "sha256": "dc9fc99b8cfafde5a478330a0e516b2c872b01278ad45a1a3577e73b78d9cb1d",
+  "retrieved": "2026-12-10"
+}

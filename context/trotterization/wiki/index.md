@@ -38,6 +38,16 @@ Current key-point IDs:
 - `trotter-step-extrapolation-observables`
 - `trotter-extrapolation-polylog-depth`
 - `trotter-extrapolation-conditioning`
+- `trotter-malezic-ostmeyer-8th-order-schemes`
+- `trotter-high-order-noise-threshold`
+- `trotter-polygon-product-formula`
+- `trotter-scheduled-variable-weights`
+- `trotter-norm-aware-partial-strang`
+- `trotter-norm-aware-lambda-second-order`
+- `trotter-symplectic-corrector-perturbed`
+- `trotter-corrected-high-order-formulas`
+- `trotter-randomized-mpf-sampling`
+- `trotter-matching-closed-form-mpf`
 
 ## Maintenance rule
 

@@ -1,0 +1,61 @@
+{
+  "id": "trotter-malezic-ostmeyer-8th-order-schemes",
+  "concept": "Tabulated optimized 8th-order schemes (21-cycle S_2 composition, 30-cycle generic) and when coefficient uniformity matters more than leading-error size",
+  "summary": "Maležič and Ostmeyer extend Omelyan-type optimisation to order n = 8 and publish two recommended symmetric schemes with all coefficients to 18 digits: a q = 21 cycle S_2 composition (Table III, Eff_8 = 5.965e-4, distance from uniform parameters x-bar = 0.689) and a q = 30 cycle generic, non-composition scheme (Table IV, Eff_8 = 3.685e-4, x-bar = 1.220). Efficiency is Eff_n = 1/(q^n Err_n), with Err_8 the Euclidean norm of the 56 coefficients of the leading error term O_9 (cost fixed via h proportional to q). At q = 21 their best scheme is 'roughly 8 times more efficient' than Morales et al. In Heisenberg XZ chain benchmarks (L = 6, t = 100, normalized Frobenius error), the q = 21 scheme is best in the bond-by-bond local ordering (Lambda = 2L-1 stages) and beats Morales there; in the two-group global ordering it is only comparable to Morales, and the q = 30 scheme outperforms Morales slightly. With many non-commuting stages, the measured error correlates mainly with x-bar, not with Err_8.",
+  "applies_to": [
+    "8th-order product formulas for long-time, high-precision (fault-tolerant regime) dynamics",
+    "two-group splittings H = A + B (each a sum of commuting terms) and many-stage local orderings via the ramp (c_j, d_j) notation",
+    "choosing a high-order coefficient set for a given operator ordering",
+    "4th- and 6th-order alternatives with near-uniform coefficients (Appendix A)"
+  ],
+  "limitations": [
+    "Preprint (arXiv 2611.27896v1, unrefereed). The coefficients are found by numerical optimisation (Levenberg-Marquardt, many initial conditions); the authors state the search at large q is 'likely incomplete'. Error evidence is numerics only: one model (Heisenberg XZ, L = 6, open boundaries, random fields h_i in [-0.1, 0.1]), two orderings, no error bound.",
+    "Eff_n is a theoretical two-operator measure; the authors state it 'does not map exactly onto the error observed in real simulations', because it weights all nested commutators equally and misses the extra commutators of Lambda > 2 stages. The most efficient compositions at q = 29, 30 (about three times higher Eff_8) were not recommended because x-bar >= 2 gave larger errors in both orderings.",
+    "Which recommended scheme wins depends on ordering: q = 21 for the local ordering S^(2L), q = 30 for the global ordering S^(2). The authors attribute local-ordering performance to uniformity, and state that whether this holds generally 'requires further study'.",
+    "Derived, not stated in the paper: at fixed cost and target error the number of exponentials scales as Eff_8^{-1/8} (error ~ h^8 Err_8, cost ~ q/h), so the 'roughly 8 times' Eff_8 gain over Morales at q = 21 corresponds to about 8^{1/8} = 1.30 times fewer exponentials, not 8 times.",
+    "Not executable in OpenQEvo: the registered product formulas are trotter_s1, trotter_s2 and trotter_s4 (Suzuki's 4th order), and src/openqevo/operations.py trotter_operation_sequence rejects order not in {1, 2, 4}, with order 4 hard-wired to the five SUZUKI4_STAGES weights. Assemblable at dense-matrix level: the q = 21 scheme is a product of trotter_s2.evolve(terms, w_j h, steps=1) with w_j = 2 c_j; the generic q = 30 scheme alternates trotter_s1 forward sweeps at c_j h with reversed-term-order trotter_s1 sweeps at d_j h, where d_j = c_{q+1-j} (table header). Neither gives an operation sequence or circuit."
+  ],
+  "implications": [
+    "This is the most direct route to an 8th-order OpenQEvo method: the q = 21 scheme is a Yoshida composition S_8(h) = prod_j S_2(w_j h) with w_j = 2 c_j (Eq. composition with ramp parameters c_j = d_j), i.e. 21 calls of the existing second-order schedule in src/openqevo/operations.py with tabulated weights, some negative (the same stage-weight loop trotter_s4 uses with SUZUKI4_STAGES). Derived, not stated in the paper: an OpenQEvo-side check (dense random 8x8 matrices, 2 and 3 terms) confirmed local error ~ h^9 for Tables III and IV and ~ h^5, h^7 for the Appendix A q = 6 (4th) and q = 14 (6th) tables, and sum_j c_j = 1/2 for every table.",
+    "For many-term Pauli Hamiltonians, apply the ramp form directly: in cycle j, a forward sweep over all terms at time c_j h followed by a reversed sweep at d_j h (Eq. local_PF). This is the existing trotter_s2 step with unequal halves, so it fits OpenQEvo's (term index, time) schedules without new gate types.",
+    "When recommending a high-order formula for a Hamiltonian applied term by term (many non-commuting stages, as in OpenQEvo's Pauli-term ordering), prefer near-uniform schemes (small x-bar: Table III or the Appendix A minimal-x-bar 4th/6th-order schemes) over the highest Eff_n. Validate against exact on a small instance of the same ordering before trusting a ranking.",
+    "Keep the existing Morales/Ostmeyer comparison (trotter-optimized-high-order-formulas); these schemes refine it at 8th order but do not change the order-selection thresholds (trotter-order-threshold-t-over-epsilon)."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2611.27896/source.json",
+      "locator": "Sec. II.A (The error term construction), Eqs. (eq:ansatz_BCH), (eq:error_term_O9), (eq:err_n8); Table I (tab:order_properties)",
+      "note": "Ramp (c_j, d_j) parametrisation of symmetric q-cycle schemes, 56-term O_9 basis, Err_8 definition; order-condition counts T_S = 28 and T_SS = 8 at n = 8, generic schemes need q >= 27, only compositions are practical at n >= 10."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.27896/source.json",
+      "locator": "Sec. II.B (Order n = 8 manifold structure), Table II (tab:order8_regions), Eq. (eq:composition), Eq. (eq:origin)",
+      "note": "Composition region q = 15-26 versus generic region q >= 27; compositions are S_2 products with palindromic weights and correspond to c_j = d_j; definition of the uniformity distance x-bar."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.27896/source.json",
+      "locator": "Sec. III.A (Theoretical efficiency), Eq. (eq:efficiency), Fig. 3 (fig:theo_eff)",
+      "note": "Eff_n = 1/(q^n Err_n); best q = 21 scheme roughly 8 times more efficient than Morales et al.; most efficient schemes at q = 29, 30 are compositions."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.27896/source.json",
+      "locator": "Sec. III.B (Numerical performance), Eqs. (eq:XZ_hamiltonian), (eq:local_PF), (eq:global_PF), (eq:exp_error); Figs. (fig:comp_LG), (fig:best_cost)",
+      "note": "Heisenberg XZ benchmark in local (2L-1 stages) and global (2 stages) orderings; error tracks Err_8 in the global ordering and x-bar in the local ordering; q = 21 best in local, q = 30 slightly better than Morales in global; high-x-bar q = 29, 30 compositions not selected."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.27896/source.json",
+      "locator": "Sec. III.C (Scheme recommendations), Table III (tab:scheme_q21), Table IV (tab:scheme_q30)",
+      "note": "Full 18-digit coefficient tables for the two recommended 8th-order schemes with Eff_8 and x-bar; coefficients include negative values."
+    },
+    {
+      "source": "../raw_data/arxiv_2611.27896/source.json",
+      "locator": "Appendix A (Additional scheme parameters), Tables (tab:scheme_q6_minimal), (tab:scheme_q14_minimal), (tab:scheme_q23), (tab:scheme_q25), Fig. (fig:additional_schemes)",
+      "note": "Minimal-x-bar 4th-order (q = 6, Eff_4 = 4.829) and 6th-order (q = 14, Eff_6 = 0.150) schemes that slightly improve on the authors' earlier recommendations in the local ordering; further 8th-order compositions at q = 23 and 25."
+    }
+  ]
+}

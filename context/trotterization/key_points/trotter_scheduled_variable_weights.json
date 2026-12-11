@@ -1,0 +1,54 @@
+{
+  "id": "trotter-scheduled-variable-weights",
+  "concept": "Scheduled (variable-weight) first-order Trotterization cancels accumulated error and improves O(1/N) to O(1/N^2), but only for commutator-closed term sets",
+  "summary": "Ennes keeps the first-order pulse ordering but lets the weights c^{(n)} change from step to step. The transport identity writes the endpoint error as a product of local defects X^{(n)} = log(S^{-1} T^{(n)}) transported by Ad_{S^{1-n}}, with S = exp(iH/N). Theorem 1 bounds the error by ||R_int|| + ||R_ext|| + C(N delta^3 + N^2 delta^2 beta + N^2 delta^4 + sigma^3). For fixed drift-free weights, transport gives a Fourier-filtered bound (Eq. fourier): each H-eigenbasis entry of the commutator sum is weighted by sin(omega_ab/2)/sin(omega_ab/(2N)), about N sinc(omega_ab/2) for large N. Algorithm 1 picks each step's weights to cancel the transported accumulated internal error. Theorem 2: if span_R of the term set is closed under commutators, sum_j ||alpha_j H_j|| = O(1/N), the control gain kappa is finite and the admissible set contains a ball B(alpha, K/N^2), the schedule reaches epsilon = O(N^{-2}), the same asymptotic N-dependence as a symmetric second-order formula. Theorem 3 extends this to restricted (e.g. integer, gate-synthesis) weights via a covering parameter eta.",
+  "applies_to": [
+    "first-order product formulas whose term weights can be tuned per step (pulse durations or amplitudes, repeated gate counts)",
+    "small-dimension unitary and gate synthesis where the control Hamiltonians span a Lie algebra (e.g. Pauli X, Y, Z on one qubit)",
+    "explaining coherent cancellation of first-order Trotter error between steps"
+  ],
+  "limitations": [
+    "Preprint (arXiv 2610.18202v1, unrefereed, single author). Numerics are only random SU(2) targets with H = {sigma_x, sigma_y, sigma_z} (continuous weights) or {0.01 sigma_x, 0.01 sigma_y, 0.01 sigma_z} (integer weights, rounding used instead of the exact argmin).",
+    "Requires a commutator-closed control space, [span H, span H] subset of span H. Generic many-body Pauli-sum Hamiltonians do not satisfy this (their terms generate a much larger Lie algebra). Enlarging the term set to its Lie closure (Algorithm 2) changes the pulse skeleton and can exceed the usual NM pulses.",
+    "The author states that Algorithm 1 represents Hamiltonians and transported residuals in a dense finite-dimensional basis 'without exploiting sparsity', that it 'does not directly give an efficient sparse-Pauli simulation algorithm', and that computing Ad_{S^{1-n}} R without uncontrolled Pauli-support growth 'does not seem trivial'. Derived, not stated in the paper: Algorithm 1 needs the exact step S = exp(iH/N) (through Ad_{S^{n-1}}), so classical preprocessing scales with the full Hilbert-space dimension.",
+    "Analysed for first-order formulas only; extension to higher-order formulas is a conjecture. The O(N^{-2}) result is asymptotic in N with unspecified universal constants C, delta_0.",
+    "The fixed-weight transported bound (Eq. error drift free) is not new: the paper says it was derived as Eqs. (3), (B5) of chen2025trotter and Eq. (6) of zhou2026trotter; the eigengap-filtered form (Eq. fourier) follows from it by a geometric sum in the H eigenbasis. It is consistent with the two-group interference result in trotter-pf1-destructive-interference.",
+    "Not executable in OpenQEvo: trotter_s1 in src/openqevo/methods/trotter.py uses a fixed dt for all steps. The schedule is assemblable only at dense-matrix level for small systems by multiplying per-step products of expm(-i c_j^{(n)} H_j) outside OpenQEvo."
+  ],
+  "implications": [
+    "Do not recommend scheduled Trotterization for many-body Pauli-sum simulation in OpenQEvo. Its preconditions (commutator-closed term span, dense transported residuals, knowledge of exp(iH/N)) fail or cost exponential classical resources there; use trotter_s2 for O(1/N^2) error instead.",
+    "Relevant only to small control or gate-synthesis problems (one or two qubits, pulse-level control), which are outside OpenQEvo's current method set.",
+    "The transport-identity view supports existing guidance that worst-case triangle-inequality bounds overestimate first-order error when the Hamiltonian's eigengaps make Ad_{S^{1-n}} rotate the error; degenerate eigenvalues recover the crude bound."
+  ],
+  "related_methods": [
+    "trotter_s1",
+    "trotter_s2"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2610.18202/source.json",
+      "locator": "Sec. II.A (Mathematical setup), Eqs. (eq: pulse), (eq: hamiltonian decomposition), (eq: discrepancy); Sec. II.B, Eqs. (eq: transport identity), (eq: log bound), (eq: bch 1); Theorem 1 (th: variable trotter error), Eqs. (eq: full global error), (eq: remainder terms)",
+      "note": "Variable-weight setup, transport identity, and the scheduled Trotterization error bound with internal and external remainders."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.18202/source.json",
+      "locator": "Sec. II.C (Fixed-weight solution), Eqs. (eq: c as min), (eq: error drift free), (eq: crude bound), (eq: fourier); Fig. (fig: fixed weights)",
+      "note": "Fixed-weight specialisation recovers the crude first-order bound; the transported bound (eq: error drift free) was previously derived in chen2025trotter and zhou2026trotter, and its eigengap-filtered form is Eq. (eq: fourier); SU(2) numerics show near-unit slope against observed error."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.18202/source.json",
+      "locator": "Sec. III (Scheduled trotterization in commutator-closed control spaces), Eqs. (eq: r int), (eq: optimization c); Algorithm 1 (alg: schedule); Theorem 2 (th: exact synthesis), Eq. (eq: exact synthesis error); Fig. (fig: var vs fixed)",
+      "note": "Schedule algorithm, commutator-closure requirement, O(N^{-2}) theorem and SU(2) numerics showing about 1/N versus 1/N^2 decay."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.18202/source.json",
+      "locator": "Sec. III.B (Imperfect infinitesimal synthesis), Eq. (eq: eta), Theorem 3 (th: imperfect synthesis), Eqs. (eq: imperfect invariant radius), (eq: imperfect synthesis error general); Fig. (fig: gates)",
+      "note": "Restricted (integer) weights: covering parameter eta, invariant-radius condition, gate-synthesis scaling M h_max = O(delta^2); average gate-count difference near 0 over 30 SU(2) targets."
+    },
+    {
+      "source": "../raw_data/arxiv_2610.18202/source.json",
+      "locator": "Sec. I (Introduction, limitations paragraph); Sec. IV (Beyond commutator-closed control spaces), Proposition 1 (prop: expansion), Algorithm 2 (alg: expand); Sec. V (Discussion)",
+      "note": "First-order only; dense representation without sparsity; Lie-closure enlargement changes the skeleton; sparse-Pauli extension open."
+    }
+  ]
+}

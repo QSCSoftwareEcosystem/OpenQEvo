@@ -34,6 +34,12 @@ Metadata is committed; full text is local only (`python scripts/ingest_paper.py 
 | Improved formulas | Ostmeyer, "Optimised Trotter Decompositions for Classical and Quantum Computing" — arXiv preprint | [`raw_data/arxiv_2211.02691/source.json`](raw_data/arxiv_2211.02691/source.json) | `2211.02691v4` |
 | Extrapolation | Endo et al., "Mitigating algorithmic errors in Hamiltonian simulation" — Phys. Rev. A 99, 012334 (2019) | [`raw_data/arxiv_1808.03623/source.json`](raw_data/arxiv_1808.03623/source.json) | `1808.03623v1` |
 | Extrapolation | Watson & Watkins, "Exponentially Reduced Circuit Depths Using Trotter Error Mitigation" — arXiv preprint | [`raw_data/arxiv_2408.14385/source.json`](raw_data/arxiv_2408.14385/source.json) | `2408.14385v2` |
+| Improved formulas | Maležič & Ostmeyer, "Optimised 8th-Order Trotter-Suzuki Schemes for Quantum Simulation" — arXiv preprint | [`raw_data/arxiv_2611.27896/source.json`](raw_data/arxiv_2611.27896/source.json) | `2611.27896v1` |
+| Improved formulas | Murota et al., "Product Formulae with Exponentially Improved Overhead" — arXiv preprint | [`raw_data/arxiv_2611.37887/source.json`](raw_data/arxiv_2611.37887/source.json) | `2611.37887v1` |
+| Error theory | Ennes, "Theory of Trotter Error with Variable-Weight Schedules" — arXiv preprint | [`raw_data/arxiv_2610.18202/source.json`](raw_data/arxiv_2610.18202/source.json) | `2610.18202v1` |
+| Perturbed splittings | Piñeiro Moreno et al., "Norm-Aware Product Formulas for Hamiltonian Simulations" — arXiv preprint | [`raw_data/arxiv_2610.31070/source.json`](raw_data/arxiv_2610.31070/source.json) | `2610.31070v1` |
+| Perturbed splittings | Bagherimehrab et al., "Faster Algorithmic Quantum and Classical Simulations by Corrected Product Formulas" — PRX Quantum 7, 033018 (2026) | [`raw_data/arxiv_2409.08265/source.json`](raw_data/arxiv_2409.08265/source.json) | `2409.08265v4` |
+| Improved formulas | Faehrmann et al., "Randomizing multi-product formulas for Hamiltonian simulation" — Quantum 6, 806 (2022) | [`raw_data/arxiv_2101.07808/source.json`](raw_data/arxiv_2101.07808/source.json) | `2101.07808v5` |
 
 ## Not yet acquired
 

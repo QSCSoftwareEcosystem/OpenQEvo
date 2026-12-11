@@ -1,5 +1,14 @@
 # Wiki Changelog
 
+## 2026-12-10 (second ingestion)
+
+- Ingested six 2022–2026 papers: optimised 8th-order schemes and a noisy
+  order threshold, the polygon product formula, scheduled variable weights,
+  norm-aware and corrected product formulas, and randomized multi-product
+  formulas. Added 10 key points.
+- `trotter_s4` (Suzuki fourth order) and `estimate_trotter_steps` are now
+  executable; key points that said otherwise were updated.
+
 ## 2026-12-10
 
 - Ingested 12 state-of-the-art papers with `scripts/ingest_paper.py` (metadata

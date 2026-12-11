@@ -96,7 +96,9 @@
         "Assuming second order is enough for strongly non-commuting dense Hamiltonians",
         "Transferring a step count validated on random or typical inputs to a structured input (ground state, |0...0>) without a direct check",
         "Large simulation-time-to-error ratios (fault-tolerant chemistry); optimized 6th- and 8th-order formulas are the literature optimum there but not executable in OpenQEvo, so trotter_s4 or trotter_s2 is a fallback",
-        "Equating higher-order Trotter with fractal Suzuki recursions in cost comparisons"
+        "Equating higher-order Trotter with fractal Suzuki recursions in cost comparisons",
+        "Switching to higher order on hardware with two-qubit error around 1e-3 or worse; second order was best there in noisy simulation, even with zero-noise extrapolation",
+        "Uncorrected trotter_s2 on a perturbed two-group split (H = A + alpha B, alpha << 1) without noting that a once-per-run symplectic corrector removes the alpha-linear error; the corrector is user-built, not an OpenQEvo method"
       ],
       "rationale": [
         "Second-order symmetric product formulas reduce leading error terms at higher per-step cost."
@@ -109,7 +111,11 @@
         "trotter-typical-input-concentration",
         "trotter-order-threshold-t-over-epsilon",
         "trotter-optimized-high-order-formulas",
-        "trotter-multiproduct-classical-combination"
+        "trotter-multiproduct-classical-combination",
+        "trotter-malezic-ostmeyer-8th-order-schemes",
+        "trotter-high-order-noise-threshold",
+        "trotter-symplectic-corrector-perturbed",
+        "trotter-norm-aware-lambda-second-order"
       ]
     },
     {
@@ -128,7 +134,7 @@
         }
       },
       "avoid": [
-        "Shallow NISQ circuits at low accuracy, where the fivefold per-step cost dominates; compare against trotter_s2 at equal exponential count",
+        "Noisy hardware with two-qubit error around 1e-3 or worse, or shallow low-accuracy runs, where the fivefold per-step cost dominates; compare against trotter_s2 at equal exponential count",
         "Presenting Suzuki's 4th order as the optimal 4th-order formula; for two-term splittings optimized formulas (BM4M6) have smaller error constants and are not executable in OpenQEvo",
         "Very large T/epsilon (fault-tolerant chemistry), where optimized 6th or 8th order is the literature optimum and not executable"
       ],
@@ -138,7 +144,9 @@
       "key_points": [
         "trotter-order-threshold-t-over-epsilon",
         "trotter-optimized-high-order-formulas",
-        "trotter-error-commutator-scaling"
+        "trotter-error-commutator-scaling",
+        "trotter-high-order-noise-threshold",
+        "trotter-malezic-ostmeyer-8th-order-schemes"
       ]
     },
     {
@@ -161,7 +169,8 @@
         "Extrapolating states or unitaries instead of expectation values",
         "Step extrapolation on noisy hardware without physical-noise mitigation",
         "Evenly spaced step counts without checking the one-norm of the extrapolation weights",
-        "Claiming the polylogarithmic-depth guarantee for extrapolated trotter_s1 results; the analysis assumes a symmetric formula"
+        "Claiming the polylogarithmic-depth guarantee for extrapolated trotter_s1 results; the analysis assumes a symmetric formula",
+        "Recommending randomized operator-level multi-product sampling as executable; it needs controlled product formulas and an ancilla"
       ],
       "rationale": [
         "Richardson extrapolation of observables over step size reduces Trotter error without deeper circuits; for symmetric formulas it reaches polylogarithmic depth in the precision in noiseless analysis.",
@@ -170,7 +179,8 @@
       "key_points": [
         "trotter-step-extrapolation-observables",
         "trotter-extrapolation-polylog-depth",
-        "trotter-extrapolation-conditioning"
+        "trotter-extrapolation-conditioning",
+        "trotter-randomized-mpf-sampling"
       ]
     },
     {
@@ -262,11 +272,14 @@
       "rationale": [
         "OpenQEvo provides an executable dense midpoint interaction-picture reference for a split H = H0 + V.",
         "For canonical Pauli input, diagonal I/Z terms define H0 by default; callers can select reference term indices explicitly.",
-        "Trotter and qDRIFT remain useful executable baselines when no useful reference split is available."
+        "Trotter and qDRIFT remain useful executable baselines when no useful reference split is available.",
+        "When H0 is cheap to exponentiate and the perturbation is small, corrected or norm-aware product formulas on the same H0/V split are ancilla-free circuit alternatives, assembled from Pauli rotations by the user."
       ],
       "key_points": [
         "trotter-alternatives-and-hybrid-methods",
-        "interaction-picture-split-hamiltonian"
+        "interaction-picture-split-hamiltonian",
+        "trotter-norm-aware-partial-strang",
+        "trotter-symplectic-corrector-perturbed"
       ]
     },
     {

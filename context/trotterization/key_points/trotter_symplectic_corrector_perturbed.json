@@ -1,0 +1,59 @@
+{
+  "id": "trotter-symplectic-corrector-perturbed",
+  "concept": "A symplectic corrector e^{C} ... e^{-C}, applied once per simulation, removes the alpha-linear error of PF1/PF2 for H = A + alpha B with exactly simulatable A and B",
+  "summary": "Bagherimehrab et al. treat $H = A + \\alpha B$ with $A$, $B$ of comparable norm and each exactly simulatable (e.g. commuting groups), $\\lambda = -i\\tau$. A symplectic corrector satisfies $(e^{C}S(\\lambda/r)e^{-C})^r = e^{C}S(\\lambda/r)^r e^{-C}$, so its cost is paid once. For $S_2(\\lambda) = e^{\\lambda A/2}e^{\\alpha\\lambda B}e^{\\lambda A/2}$ the corrector $C = -\\alpha\\tfrac{\\lambda^2}{24}\\,\\mathrm{ad}_A(B)$ (hardware form $C = \\tfrac{1}{24}\\alpha\\tau^2[A,B]$) gives $e^{C}S_2e^{-C} = \\exp(\\lambda(A+\\alpha B) + \\tfrac{\\alpha^2\\lambda^3}{24}[B,B,A] + \\mathcal{O}(\\alpha|\\lambda|^5))$, error $\\mathcal{O}(\\alpha^2|\\lambda|^3 + \\alpha|\\lambda|^5)$ versus $\\mathcal{O}(\\alpha|\\lambda|^3)$ for PF2. Adding Bernoulli-polynomial terms, $C(k) = \\alpha\\sum_{j=1}^{k}\\frac{B_{2j}(1/2)}{(2j)!}\\lambda^{2j}\\mathrm{ad}_A^{2j-1}(B)$ gives $\\mathcal{O}(\\alpha^2|\\lambda|^3 + \\alpha|\\lambda|^{2k+3})$ for $|\\lambda|(\\|A\\|+\\alpha\\|B\\|) < \\tfrac{\\log 2}{2}$ (Proposition 1). For PF1 $S_1 = e^{\\lambda A}e^{\\lambda B}$, $C = \\tfrac{\\lambda}{2}\\alpha B + \\tfrac{\\lambda^2}{12}\\mathrm{ad}_A(\\alpha B)$ gives $\\mathcal{O}(\\alpha^2|\\lambda|^3 + \\alpha|\\lambda|^4)$, and $C = \\lambda B/2$ alone maps PF1 to a second-order formula. $e^{\\pm C}$ is compiled from exponentials of $A$ and $B$, e.g. $e^{a\\lambda^2[A,B] + \\mathcal{O}(|\\lambda|^4)}$ with 6 exponentials (Table 3). Numerics (spectral norm, 1D periodic $n = 8$ Hubbard and Ising, $\\alpha \\in \\{0.3, 0.1, 0.01\\}$, $\\tau = 0.1$ or $r = 100$) and IBM hardware (2- and 4-site weak-coupling Ising, $\\alpha = 0.1$, average infidelity) show lower error than uncorrected PF1/PF2.",
+  "applies_to": [
+    "two-group Hamiltonians H = A + alpha B where each group is a sum of mutually commuting terms (even/odd lattice bonds, field versus coupling in transverse-field Ising, kinetic versus interaction in Hubbard)",
+    "perturbed systems (alpha << 1), e.g. weak-coupling or weak-hopping Hubbard and weak-coupling Ising",
+    "long runs with many steps, where the one-time corrector cost is amortized"
+  ],
+  "limitations": [
+    "Requires both A and B to be exactly simulatable for the stated guarantees (Sec. 2). The paper is inconsistent here: Sec. 8 says that for perturbed systems only A is assumed exactly simulatable; the extension to non-exactly-simulatable partitions (Sec. 8) is proposed but not analysed.",
+    "Errors are O(.) statements in the spectral norm; for non-perturbed systems (alpha = 1) the symplectic PF2 corrector gives no order gain (Table 1 caption: 'some correctors are ineffective for non-perturbed systems').",
+    "Short runs pay a large relative depth overhead: transpiled depth for the 4-site Ising with one step at Qiskit level 3 is 389 (CPF1) and 309 (CPF2) versus 48 (PF1) and 46 (PF2) (Table 5). Hardware data are small (2 and 4 sites) and unmitigated.",
+    "Internal inconsistencies, checked here: Eq. (compilation_commutaotr) contains an undefined x and a wrong sign; with x = 1 and the middle factor e^{-a lambda A}, the product matches e^{a lambda^2 [A,B]} to O(|lambda|^4) (random 4x4 test: 7e-8 at lambda = 1e-2), while the printed form (exponents of A summing to 2a) does not. Eq. (PF2_pert) in Proposition 1 prints the middle factor as e^{alpha lambda B/2}; it must be e^{alpha lambda B} (as in Eq. (PF2)) to approximate exp(lambda H). Table 3 row 1 gives b = 2c_2/c_3, the text gives b = 2c_3/c_2 for the [B,A,B] convention; translated to the table's ad_B^2(A) convention the text's b is -2c_3/c_2, which compiles to O(|lambda|^4) numerically, while the table's b leaves an O(|lambda|^2) error. With C = lambda B/2, e^{C} S_1 e^{-C} is the B-outer Strang formula, not S_2 of Eq. (PF2), which has A outer; both are second order. The text says r = 10 for the hardware runs, while Table 5 lists the 4-site circuits at 1 time step.",
+    "Recomputed numerically (random 4x4 Hermitian A, B, alpha = 0.1, tau = 0.1): the PF2 corrector reduces the one-step error by about a factor alpha (8.2e-5 to 8.1e-6 in one draw); Eqs. (PF1_kernel), (PF1Csymp2), (PF2_kernel), (CPF2symp1) reproduce.",
+    "Not executable as a registered OpenQEvo method. Assemblable without ancillas: order the PauliHamiltonian as [A terms, B terms] so trotter_s2 (src/openqevo/methods/trotter.py) produces S_2 with A outer, then add the compiled e^{-C} before and e^{C} after as runs of exponentials of A and B with signed times (negative t is accepted by trotter runs)."
+  ],
+  "implications": [
+    "This is the cheapest literature upgrade to trotter_s2 for perturbed two-group Hamiltonians: an additive, step-independent cost and no ancillas. A native version needs a two-group partition (user-supplied indices, as in interaction_picture's reference_term_indices) and a corrector-compilation helper in src/openqevo/operations.py.",
+    "Recommend it only when both groups mutually commute internally (check commutation of each group); otherwise e^{a lambda A} is itself approximate and the stated error orders do not apply.",
+    "When reporting gains, use the paper's spectral-norm statements, not the hardware infidelities, and state alpha."
+  ],
+  "related_methods": [
+    "trotter_s2",
+    "trotter_s1"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 2 'Corrected product formulas: Approach and main results', Eqs. (PF1), (PF2), (sympC), (symC), (K2), Proposition 1 (prop:high-order-CPF2), Eq. (CPF2symp), Table 1 (tab:correctors)",
+      "note": "Setup H = A + alpha B with exactly simulatable partitions; symplectic corrector cancellation over r steps; PF2 corrector C(k) and its error; Table of PF1/PF2 correctors and error bounds."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 3.1 'Correctors for PF1', Eqs. (PF1_kernel), (PF1W), (PF1Csymp2); Sec. 3.2 'Correctors for PF2', Eqs. (PF2_kernel), (Csymp_PF2), (CPF2symp1)",
+      "note": "C = lambda B/2 maps PF1 to second order with boundary-only cost; C = lambda B/2 + lambda^2/12 ad_A(B) gives lambda^3/24 [B,B,A] leading error; PF2 corrector -lambda^2/24 [A,B]."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 3.3 'Correctors for perturbed and structured systems', Eqs. (PF2new), (CPF2_pert_order2), Proposition 3 (prop:largeterms), Eq. (CPF2_pert_order2k)",
+      "note": "alpha-linear errors of PF2 are the ad_A^{2j}(alpha B) terms; corrector removes them to order 2k, leaving O(alpha^2 |lambda|^3)."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 5 'Compilation for correctors', Lemma 1 (lem:keyformula), Eqs. (Yab), (E4), (compilation_commutaotr), (P), Table 3 (tab:compilations)",
+      "note": "Compilations of e^{+-C} from exponentials of A and B with error and cost (5-10k primitive exponentials); typos noted in limitations."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 6 'Numerical simulations' and Sec. 6.2 'Perturbed systems', Figs. (fixed_tau_simulations), (fixed_r_simulations)",
+      "note": "n = 8 periodic 1D models, alpha = 0.1 (also 0.3, 0.01), tau = 0.1 or r = 100, spectral-norm error; CPFs below PFs at all times, gap narrowing when PF empirical error is small."
+    },
+    {
+      "source": "../raw_data/arxiv_2409.08265/source.json",
+      "locator": "Sec. 7 'Quantum hardware implementations', Eqs. (infid), (correctors_hardware), Fig. (hardware), Table 5 (tab:circuit_depth)",
+      "note": "ibm_quebec, FakeQuebec and Aer runs on 2- and 4-site Ising with alpha = 0.1; CPF infidelity below PF; transpiled depths."
+    }
+  ]
+}
