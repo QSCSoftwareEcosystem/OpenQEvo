@@ -1,0 +1,39 @@
+{
+  "id": "qdrift-sample-and-ensemble-sizing",
+  "concept": "Sequence length N controls qDRIFT bias, while the number of independent sequences M only controls fluctuations",
+  "summary": "A finite qDRIFT estimate averages M independent experiments, each a sequence of N sampled exponentials. Kiss et al. bound the expected diamond-norm error by a bias term 2 t^2 lambda^2 / N, which does not depend on M, plus fluctuation terms that decay with the product N*M. The finite channel concentrates around its mean exponentially fast in N*M (NM ~ 11 t^2 lambda^2 (n+1) log(2/delta) / epsilon^2 for standard sampling). Choosing N to fix the bias gives N = O(t^2 lambda^2 / epsilon) and M = O(n / epsilon), which is better than the O(1/epsilon^2) expected from shot noise alone. Wan et al. stress the consequence: the qDRIFT systematic error cannot be removed by collecting more samples, only by longer circuits. Piccinelli et al. observe the same depth-versus-realization tradeoff empirically in SqDRIFT.",
+  "applies_to": [
+    "choosing sample count N and number of randomized circuits M",
+    "parallel execution of qDRIFT circuits on several devices",
+    "sample-based subspace methods driven by qDRIFT circuits",
+    "statistical phase estimation with randomized compilation"
+  ],
+  "limitations": [
+    "The fluctuation bound contains a Hamiltonian-dependent constant alpha that the source does not evaluate in closed form.",
+    "The concentration bound carries a 2^(n+1) prefactor, so the required N*M grows linearly with qubit count n.",
+    "Piccinelli et al. report outliers and large variance at some settings and say results need critical assessment; their convergence results are empirical for specific molecules.",
+    "Wan et al.'s alternative algorithm, which turns all error into statistical noise, targets ground-state energy estimation and is not a drop-in replacement for time evolution."
+  ],
+  "implications": [
+    "Sweep the samples parameter (N) to reduce bias; increasing the number of seeds alone cannot push an observable below the N-dependent bias.",
+    "Report bias (via run_ensemble on small systems) and trajectory spread separately; OpenQEvo's study pilot-std ensemble sizing is a normal-approximation heuristic and is not the Kiss concentration bound.",
+    "When fixing a per-circuit depth budget, expect to compensate with more independent randomizations, as the SqDRIFT data suggest."
+  ],
+  "related_methods": [
+    "qdrift"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Kiss2023_d/Kiss2023_d.md",
+      "note": "Eq. 7 defines the M-experiment channel; Theorem 2 / Eq. 26 give concentration in N*M; Corollary 1 / Eq. 27 separates the M-independent bias term from fluctuation terms; Eqs. 28-33 give N = O(t^2 lambda^2/epsilon), M = O(n/epsilon) and the comparison with O(1/epsilon^2) shot noise."
+    },
+    {
+      "source": "../raw_data/Wan_f/Wan_f.md",
+      "note": "Introduction: qDRIFT approximates U up to a systematic diamond-norm error that cannot be mitigated by more samples; prior L-independent randomized phase estimation suppresses this only by raising gate complexity, e.g. a qDRIFT FeMoco estimate of 1e16 Toffoli gates per sample."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_f/Piccinelli2026_f.md",
+      "note": "Eq. 14 error term with sqrt(11 ln(2^(n+1)/delta)/(N N_r)); Section IV.A / Fig. 4b: fewer randomizations are needed with deeper circuits and vice versa, with outliers giving larger variance at some settings."
+    }
+  ]
+}

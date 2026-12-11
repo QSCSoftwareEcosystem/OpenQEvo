@@ -11,13 +11,13 @@
   ],
   "limitations": [
     "Requires a meaningful split of the Hamiltonian into dominant and interaction components.",
-    "Requires an implementation contract beyond the current simple terms/t interface.",
+    "OpenQEvo's split is chosen by reference_term_indices or defaults to the diagonal I/Z terms, which is a heuristic.",
     "Uses time-dependent simulation machinery, so implementation complexity is higher than direct product formulas."
   ],
   "implications": [
-    "Do not implement interaction-picture evolution until OpenQEvo defines a split-Hamiltonian input contract.",
+    "OpenQEvo provides an experimental dense midpoint interaction-picture reference; it has no circuit, LCU, or asymptotic resource model.",
     "Consider this family when direct Trotterization is too expensive because of a large but cheaply evolvable dominant component.",
-    "Treat interaction-picture recommendations as non-executable until method metadata and software registration exist."
+    "Treat interaction-picture circuit or resource-estimate requests as non-executable; the dense reference is executable."
   ],
   "related_methods": [
     "trotter_s1",

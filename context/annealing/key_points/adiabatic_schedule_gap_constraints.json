@@ -10,12 +10,12 @@
   ],
   "limitations": [
     "The minimum gap is often difficult to estimate in general.",
-    "Schedule-based evolution requires an input contract different from the current terms/t execution bridge.",
-    "Annealing or adiabatic primitives should not be treated as implemented OpenQEvo methods until schedule and Hamiltonian-path APIs are defined."
+    "Schedule-based evolution needs an initial Hamiltonian, a schedule, and a step count in addition to the target terms and total time.",
+    "OpenQEvo's annealing method is an experimental dense reference with a linear schedule only; it does not estimate the minimum gap."
   ],
   "implications": [
     "Require initial Hamiltonian, final Hamiltonian, schedule, and total evolution time before making executable annealing recommendations.",
-    "Keep annealing as a planned family until OpenQEvo defines schedule-based execution metadata.",
+    "Recommend OpenQEvo's experimental dense annealing reference only for small systems, and sweep steps and total time to check adiabaticity.",
     "Use exact or small-system simulation to inspect gaps when possible."
   ],
   "related_methods": [

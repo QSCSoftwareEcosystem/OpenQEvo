@@ -1,0 +1,42 @@
+{
+  "id": "krylov-classical-cost-and-scope",
+  "concept": "Classical Krylov methods cost exponential memory and time in qubit number and suit small or sparse problems",
+  "summary": "Classical Lanczos and imaginary-time methods for an N-qubit Hamiltonian scale as exp(O(N)) in space and time: storing the Lanczos vector is exponential, and so is each Hamiltonian-vector product. Generating H^r|psi> becomes the bottleneck of classical Davidson as the matrix dimension grows. The Krylov subspace itself can be small: classical Lanczos often needs only tens of iterations, and real-time Krylov bases reach chemical accuracy with a number of states one to two orders of magnitude smaller than the full determinant space. The quantum Krylov papers here are motivated by removing the exponential classical storage, and target sizes beyond exact diagonalization only on quantum hardware.",
+  "applies_to": [
+    "deciding when a classical Krylov reference is affordable",
+    "small-system dense references",
+    "comparing classical Krylov against quantum Krylov proposals"
+  ],
+  "limitations": [
+    "The exp(O(N)) statement concerns matrix-free classical Lanczos with stored vectors; none of the papers analyses a dense propagator assembled column by column, which costs more than propagating one state.",
+    "Sparsity in Piccinelli2026_d refers to ground-state concentration on few bitstrings and to Hamiltonians with lambda much smaller than the term count times the largest coefficient (favourable for qDRIFT), not to sparse-matrix storage of H.",
+    "The compactness results (Stair2020_e) are for ground-state energies of small molecules, not for time-propagated states."
+  ],
+  "implications": [
+    "Recommend OpenQEvo krylov only for Hilbert spaces small enough for dense matrices; it builds the dense H and runs one Lanczos propagation per basis column, so its cost exceeds that of propagating a single state.",
+    "Do not present krylov as a scalable alternative to Trotter or qDRIFT for large systems; the papers place scalable Krylov work on quantum hardware, which OpenQEvo does not provide.",
+    "A sparse matrix-free single-state Krylov propagator would be the natural classical extension, but it is not implemented and should not be recommended."
+  ],
+  "related_methods": [
+    "krylov",
+    "exact"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Motta2020_c/Motta2020_c.md",
+      "note": "States that classical imaginary-time evolution and Lanczos scale as exp(O(N)) in space and time, from storing the Lanczos vector and from Hamiltonian multiplication; notes that often only tens of Lanczos iterations are needed."
+    },
+    {
+      "source": "../raw_data/Tkachenko2024_g/Tkachenko2024_g.md",
+      "note": "Defines the order-r Krylov subspace and states that generating H^r|psi> is the bottleneck of the classical Davidson algorithm and grows costly as the dimension of H grows."
+    },
+    {
+      "source": "../raw_data/Stair2020_e/Stair2020_e.md",
+      "note": "Shows quantum Krylov bases reaching chemical accuracy for H6 and H8 with 8-12 states versus 200 and 2468 determinants in the full space."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_d/Piccinelli2026_d.md",
+      "note": "Applies sample-based Krylov diagonalization with qDRIFT circuits to systems beyond exact diagonalization (up to 48 qubits on hardware), assuming ground-state concentration; notes qDRIFT is favourable when lambda is much smaller than term count times the largest coefficient."
+    }
+  ]
+}

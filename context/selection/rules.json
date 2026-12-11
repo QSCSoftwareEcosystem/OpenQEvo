@@ -113,14 +113,21 @@
       "avoid": [
         "Treating one sampled unitary as a deterministic final answer",
         "Ignoring stochastic variance in observable estimates",
-        "Assuming term-count independence removes dependence on total Hamiltonian weight"
+        "Assuming term-count independence removes dependence on total Hamiltonian weight",
+        "Adding seeds to remove the systematic error set by the per-trajectory sample count",
+        "Term strengths are comparable (lambda close to the largest coefficient times the term count), or long evolution times or high precision are required; higher-order Trotter is cheaper there",
+        "A few terms dominate lambda; a deterministic split of those terms is better founded but not executable in OpenQEvo"
       ],
       "rationale": [
         "qDRIFT samples terms according to weights and can avoid deterministic traversal over every Hamiltonian term, making it a useful executable randomized baseline for large-term Hamiltonians."
       ],
       "key_points": [
         "qdrift-randomized-scaling",
-        "randomized-methods-precision-tradeoffs"
+        "randomized-methods-precision-tradeoffs",
+        "qdrift-lambda-and-time-regimes",
+        "qdrift-sample-and-ensemble-sizing",
+        "qdrift-channel-vs-trajectory-error",
+        "qdrift-hybrid-deterministic-partition"
       ]
     },
     {
@@ -179,6 +186,67 @@
       ]
     },
     {
+      "id": "small-system-time-propagation-use-krylov-reference",
+      "when": [
+        "Hamiltonian is time independent",
+        "Hilbert space is small enough for dense matrices",
+        "goal is real-time state or unitary propagation, not eigenvalue estimation",
+        "a classical reference cheaper than full matrix exponentiation is useful"
+      ],
+      "recommendation": {
+        "method": "krylov",
+        "confidence": "low",
+        "parameters": {
+          "krylov_dim": "choose well above the v*t spreading scale; increase until results agree with exact"
+        }
+      },
+      "avoid": [
+        "Eigenvalue, ground-state, or energy-estimation requests; OpenQEvo krylov is a propagator, not a quantum Krylov eigensolver",
+        "Circuit or resource-estimate requests; use trotter_s1, trotter_s2, or qdrift",
+        "Systems too large for dense matrices"
+      ],
+      "rationale": [
+        "OpenQEvo krylov is an experimental dense Lanczos propagator; the weight outside the first n+1 Krylov vectors is super-exponentially small once n+1 exceeds v*t, so the needed dimension grows with evolution time.",
+        "Quantum Krylov literature targets eigenstates and has different failure modes (overlap ill-conditioning, Hadamard-test costs) that do not apply to this classical reference."
+      ],
+      "key_points": [
+        "krylov-time-propagation-spreading",
+        "krylov-classical-cost-and-scope",
+        "krylov-quantum-targets-eigenstates",
+        "krylov-quantum-resource-costs"
+      ]
+    },
+    {
+      "id": "small-system-adiabatic-path-use-annealing-reference",
+      "when": [
+        "goal is adiabatic evolution along H(s) = (1-s) H_initial + s H_target",
+        "a linear schedule is acceptable",
+        "Hilbert space is small enough for dense matrices"
+      ],
+      "recommendation": {
+        "method": "annealing",
+        "confidence": "low",
+        "parameters": {
+          "steps": "sweep until the final state converges",
+          "t": "sweep the total time to check adiabaticity",
+          "initial_hamiltonian": "supply a problem-specific driver or accept the -sum_i X_i default"
+        }
+      },
+      "avoid": [
+        "Non-linear schedules, open-system effects, or annealing hardware",
+        "Treating the result as an optimization workflow; those stay outside OpenQEvo",
+        "Assuming adiabaticity without checking convergence in total time; the minimum gap is not estimated"
+      ],
+      "rationale": [
+        "OpenQEvo annealing is an experimental dense linear-schedule reference.",
+        "The time needed to stay near the ground state depends on the schedule and the minimum spectral gap along the path."
+      ],
+      "key_points": [
+        "adiabatic-schedule-gap-constraints",
+        "quantum-annealing-scope"
+      ]
+    },
+    {
       "id": "noisy-backend-recommend-error-mitigation-wrapper",
       "when": [
         "backend is noisy simulator or quantum hardware",
@@ -190,7 +258,11 @@
         "confidence": "low",
         "parameters": {
           "base_method": "select separately from evolution-method rules",
-          "scale_factors": [1.0, 2.0, 3.0],
+          "scale_factors": [
+            1.0,
+            2.0,
+            3.0
+          ],
           "factory": "linear"
         }
       },

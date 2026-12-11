@@ -1,0 +1,42 @@
+{
+  "id": "qdrift-bound-conventions-and-refinements",
+  "concept": "Published qDRIFT bounds differ by distance convention and by what is counted as a step",
+  "summary": "The leading qDRIFT bound appears as 2 lambda^2 t^2 / N in Campbell, but as 4 lambda^2 t^2 / G in Ouyang et al. Ouyang et al. explain the factor of two: Campbell's diamond distance is half the diamond norm of the channel difference. Kiss et al. quote an improved form, 2 lambda^2 t^2 / N, without the exponential prefactor, attributed to Chen et al. David et al. (2025 preprint) state a Corollary r >= ceil(4 t^2 Gamma / epsilon), presented as linear rather than quadratic in Gamma = sum of coefficients. However, their Theorem 1 bounds the channel E(t/r) applied r*Gamma times. By that statement the number of sampled exponentials is r*Gamma >= 4 t^2 Gamma^2 / epsilon, so the claimed gain is in r and not clearly in gate count.",
+  "applies_to": [
+    "comparing qDRIFT error numbers across papers",
+    "setting the qDRIFT sample count from a target precision",
+    "auditing claimed improvements to qDRIFT scaling",
+    "open-system (Lindblad) qDRIFT bounds"
+  ],
+  "limitations": [
+    "CONFLICT: David et al. present Corollary 1 as reducing the steps needed by orders of magnitude relative to Campbell (Fig. 1). By their own Eq. 13, the count of applied exponentials is r*Gamma, which keeps a quadratic dependence on Gamma. Both readings are recorded here; this collection does not resolve them.",
+    "David et al. is a preprint; their Eq. 33 also drops the square on ||L_k|| that appears in Eqs. 32 and 34.",
+    "The improved bound quoted by Kiss et al. comes from a reference that is not in this raw-data set."
+  ],
+  "implications": [
+    "Keep OpenQEvo's registered contract on Campbell's 2(lambda t)^2/N (diamond-distance convention, consistent with the 0.5-normalised trace distance used in study code), as qdrift.md already does.",
+    "When importing a qDRIFT error number from another source, convert to the same distance convention before comparing.",
+    "Do not use David et al.'s linear-in-Gamma step count to size OpenQEvo samples, which counts sampled exponentials, until the step-versus-exponential discrepancy is resolved."
+  ],
+  "related_methods": [
+    "qdrift"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Campbell2019_a/Campbell2019_a.md",
+      "note": "Eqs. 10-11 and Fig. 1 pseudocode: epsilon <~ 2 lambda^2 t^2/N and N = ceil(2 lambda^2 t^2/epsilon), with tau = t lambda/N per gate."
+    },
+    {
+      "source": "../raw_data/Ouyang2020_e/Ouyang2020_e.md",
+      "note": "Section 2 and footnote 1: qDRIFT error 4 lambda^2 t^2/G in diamond norm, versus Campbell's 2 lambda^2 t^2/G in diamond distance, which differs by a factor of 2."
+    },
+    {
+      "source": "../raw_data/Kiss2023_d/Kiss2023_d.md",
+      "note": "Eqs. 10-11: the original bound with exponential factor, and an improved 2 lambda^2 t^2/N bound cited to Chen et al."
+    },
+    {
+      "source": "../raw_data/David2025_c/David2025_c.md",
+      "note": "Eq. 11-12 (prior bound with Omega = max diamond norm), Theorem 1 / Eq. 13 (bound on E(t/r)^(r Gamma)), Corollary 1 / Eq. 35 (r >= 4 t^2 Gamma/epsilon), and Section IV comparisons made in terms of r."
+    }
+  ]
+}

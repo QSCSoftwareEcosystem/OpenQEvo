@@ -1,10 +1,10 @@
 # Annealing And Adiabatic Evolution
 
-This wiki collection will cover annealing and adiabatic quantum evolution strategies.
+This wiki collection covers annealing and adiabatic quantum evolution strategies.
 
 ## Current status
 
-No native annealing method is implemented in OpenQEvo yet. This collection exists to keep schedule-based evolution in scope without mixing it with VQE-style optimization workflows.
+OpenQEvo implements `annealing`, an experimental dense reference for the linear interpolation H(s) = (1-s) H_initial + s H_target, with a transverse-field driver by default. It does not estimate the minimum gap, model open-system effects, or target annealing hardware (`adiabatic-schedule-gap-constraints`, `quantum-annealing-scope`). Optimization workflows built on annealing stay outside OpenQEvo.
 
 ## Scope
 

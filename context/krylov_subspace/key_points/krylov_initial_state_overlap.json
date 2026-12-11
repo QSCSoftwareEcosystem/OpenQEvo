@@ -1,0 +1,37 @@
+{
+  "id": "krylov-initial-state-overlap",
+  "concept": "Krylov eigensolver convergence depends on the initial state's overlap with the target state",
+  "summary": "Lanczos-type convergence depends on the spectrum of H and on the overlap of the guess vector with the true solution. Quantum Krylov guarantees (SKQD/SqDRIFT) assume a sufficiently large initial overlap with the ground state, the same requirement as phase estimation. Multireference starting sets improve convergence and conditioning (MRSQK, multi-state QDavidson).",
+  "applies_to": [
+    "ground- and excited-state Krylov methods",
+    "reference-state choice"
+  ],
+  "limitations": [
+    "This concerns eigenstate targeting; in time propagation the initial state is given by the problem, and no paper here relates initial-state choice to propagation accuracy."
+  ],
+  "implications": [
+    "Not a selection criterion for OpenQEvo krylov as a propagator; record it so that eigensolver requests are not routed to krylov.",
+    "OpenQEvo krylov propagates every computational-basis column, so it has no notion of a reference state."
+  ],
+  "related_methods": [
+    "krylov"
+  ],
+  "evidence": [
+    {
+      "source": "../raw_data/Cortes2022_b/Cortes2022_b.md",
+      "note": "States Lanczos convergence depends on the spectral properties of H and the overlap of the guess vector with the true solution."
+    },
+    {
+      "source": "../raw_data/Piccinelli2026_d/Piccinelli2026_d.md",
+      "note": "SKQD guarantees require sufficient initial-state overlap with the ground state, as for any Krylov diagonalization or QPE method; the bound depends on |gamma_0|^2."
+    },
+    {
+      "source": "../raw_data/Stair2020_e/Stair2020_e.md",
+      "note": "Uses orthogonal multireference starting states to mitigate linear dependence and improve convergence."
+    },
+    {
+      "source": "../raw_data/Tkachenko2024_g/Tkachenko2024_g.md",
+      "note": "Reports faster, more accurate convergence with multiple initial states and expects larger initial overlap to accelerate convergence."
+    }
+  ]
+}
