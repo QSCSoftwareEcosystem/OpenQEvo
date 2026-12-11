@@ -5,11 +5,11 @@
 ---
 
 ## 1. Nature and Structure of the Hamiltonian
-* **Exponential Dimensionality:** For a system of $N$ qubits or spin-orbitals, the Hamiltonian $H$ acts on a Hilbert space of dimension $2^N$. Krylov methods avoid explicit matrix storage by relying exclusively on matrix-vector multiplications, $H|\phi\rangle$, which can be computed efficiently if $H$ is sparse or expressed as a sum of local Pauli strings (Stair et al., 2020).
+* **Exponential Dimensionality:** For a system of $N$ qubits or spin-orbitals, the Hamiltonian $H$ acts on a Hilbert space of dimension $2^N$. Krylov methods avoid explicit matrix storage by relying exclusively on matrix-vector multiplications, $H|\phi\rangle$, which can be computed efficiently if $H$ is sparse or expressed as a sum of Pauli strings (Stair et al., 2020).
 * **Subspace Generation:** The $m$-dimensional Krylov subspace $\mathcal{K}_m(H, |\psi_0\rangle)$ is defined as:
 $$\mathcal{K}_m(H, |\psi_0\rangle) = \text{span}\big\{ |\psi_0\rangle, H|\psi_0\rangle, H^2|\psi_0\rangle, \dots, H^{m-1}|\psi_0\rangle \big\}$$
-* **Orthogonalization Dynamics:** On classical computers, the Lanczos or Arnoldi process uses a three-term recurrence relation to construct an orthonormal basis $\{|v_0\rangle, |v_1\rangle, \dots, |v_{m-1}\rangle\}$ for this subspace, tridiagonalizing the Hamiltonian operator into a small $m \times m$ matrix $T_m$ (Motta et al., 2020).
-* **Quantum Extensions:** In quantum computing, real-time or imaginary-time evolved states $e^{-iHt_j}|\psi_0\rangle$ are often used to generate non-orthogonal quantum Krylov subspaces, circumventing the need to physically implement high powers of $H$ on noisy hardware (Parrish et al., 2019; Eom et al., 2024).
+* **Orthogonalization Dynamics:** On classical computers, the Lanczos process uses a three-term recurrence relation to construct an orthonormal basis $\{|v_0\rangle, |v_1\rangle, \dots, |v_{m-1}\rangle\}$ for this subspace, tridiagonalizing the Hamiltonian operator into a small $m \times m$ matrix $T_m$ (Takahashi & del Campo, 2025).
+* **Quantum Extensions:** In quantum computing, real-time or imaginary-time evolved states $e^{-iHt_j}|\psi_0\rangle$ are often used to generate non-orthogonal quantum Krylov subspaces, circumventing the need to physically implement high powers of $H$ on noisy hardware (Stair et al., 2020; Cortes & Gray, 2022).
 
 ---
 
@@ -20,50 +20,48 @@ The primary efficiency of Krylov subspace methods stems from the fact that the s
 ### Complexity Analysis
 
 #### I. Error and Convergence Scaling
-* **Ground State Convergence:** For finding the lowest eigenvalue (e.g., via the Lanczos method), the error in the ground state energy scales asymptotically with the subspace size $m$ based on the gap $\Delta$ between the ground state and the first excited state. The error decays exponentially as $O\left(e^{-2m\sqrt{\Delta}}\right)$.
-* **Time Evolution Precision:** For approximating the unitary evolution $e^{-iHt}|\psi_0\rangle$, Krylov bounds exhibit a "super-exponential" convergence phase. Once the subspace size $m$ exceeds the norm-time product ($\approx \|H\|t$), the approximation error plummets abruptly as $O\left(\frac{(\|H\|t)^m}{m!}\right)$ (Motta et al., 2020).
+* **Ground State Convergence:** For qDRIFT-based real-time Krylov diagonalization, the bound on the ground state energy error contains a term that decays exponentially with the Krylov dimension $d$, $8\left(1 + \frac{\pi\Delta'}{4\|H\|}\right)^{-2d+1}$, where $\Delta'$ is a rescaled version of the gap $\Delta = E_1 - E_0$ between the ground state and the first excited state (Piccinelli et al., 2026, Eq. 10).
+* **Time Evolution Precision:** For the unitary evolution $e^{-iHt}|\psi_0\rangle$, the weight of the evolved state outside the first $n+1$ Krylov vectors obeys a propagation limit: for time-independent Lanczos coefficients $b_n$ and $n \gg 1$, $\Theta_n(t) \le \exp[-(n+1)\ln((n+1)/vt)]$, with speed $v = (b_1 b_2 \cdots b_{n+1})^{1/(n+1)}$. Once the Krylov dimension comfortably exceeds $vt$, this leakage is super-exponentially small (Takahashi & del Campo, 2025). This is a propagation limit, not an explicit error bound for a truncated Lanczos propagator.
 
 #### II. Memory, Gate Count, and Measurement Costs
-* **Classical Bottleneck:** Classically, storing the Lanczos vectors requires memory proportional to the Hilbert space size ($O(2^N)$). Furthermore, global re-orthogonalization is often required to combat numerical precision loss, introducing an $O(m^2 2^N)$ computational overhead.
-* **Quantum Circuit Depth:** For quantum Krylov methods, implementing the basis states requires executing time-evolution unitaries $e^{-iHt_j}$. For short time steps, this requires shallow Trotter or qDRIFT circuits, bypassing the deep circuits demanded by standard Quantum Phase Estimation (QPE) (Parrish et al., 2019).
-* **Measurement Scaling:** The main bottleneck for quantum Krylov methods is the severe measurement cost. To set up the generalized eigenvalue problem $H C = E S C$, one must measure the overlap matrix elements $S_{jk} = \langle \psi_0 | e^{iHt_j} e^{-iHt_k} | \psi_0 \rangle$ and Hamiltonian elements $H_{jk}$. This requires evaluating $O(m^2)$ distinct circuits, which can scale poorly if $m$ must be large (Stair et al., 2020; Cortes et al., 2022).
+* **Classical Bottleneck:** Classically, storing the Lanczos vectors requires memory proportional to the Hilbert space size ($O(2^N)$) (Motta et al., 2020). Furthermore, global re-orthogonalization is often required to combat numerical precision loss, introducing an $O(m^2 2^N)$ computational overhead.
+* **Quantum Circuit Depth:** For quantum Krylov methods, implementing the basis states requires executing time-evolution unitaries $e^{-iHt_j}$. These are compiled with Trotter or qDRIFT circuits and are proposed as a lower-cost alternative to standard Quantum Phase Estimation (QPE) (Stair et al., 2020; Cortes & Gray, 2022), although even a single first-order Trotter step can be too deep for chemistry Hamiltonians on current hardware (Piccinelli et al., 2026).
+* **Measurement Scaling:** The main bottleneck for quantum Krylov methods is the severe measurement cost. To set up the generalized eigenvalue problem $H C = E S C$, one must measure the overlap matrix elements $S_{jk} = \langle \psi_0 | e^{iHt_j} e^{-iHt_k} | \psi_0 \rangle$ and Hamiltonian elements $H_{jk}$ (Stair et al., 2020). For Hamiltonian-based generalized eigenvalue problems this requires $O(L m^2)$ calls to the quantum computer, with $L$ the number of Hamiltonian terms, which can scale poorly if $m$ must be large (Cortes & Gray, 2022).
 
 #### III. Complexity Summary Table
 
 | Metric | Classical Lanczos Method | Quantum Krylov Subspace |
 | :--- | :--- | :--- |
 | **Memory / Qubit Cost** | Exponential Space ($O(2^N)$ floating points) | Linear Qubit Space ($O(N)$ physical qubits) |
-| **Primary Computational Cost** | $m$ Matrix-Vector Products ($O(m \cdot \text{nnz}(H))$) | $O(m^2)$ Expectation Value Measurements |
+| **Primary Computational Cost** | $m$ Matrix-Vector Products ($O(m \cdot \text{nnz}(H))$) | $O(L m^2)$ Calls to the Quantum Computer |
 | **Ancilla Qubits Required** | N/A | 0 to 1 (depending on Hadamard test usage) |
-| **Hardware Suitability** | Restricted to small molecules ($N \le 50$) | High for NISQ / Early Fault-Tolerant devices |
+| **Hardware Suitability** | Restricted to small systems | High for NISQ / Early Fault-Tolerant devices |
 
 ---
 
 ## 3. Advantages of Krylov Subspace Methods
-* **Extreme Space Efficiency on Quantum Hardware:** Quantum Krylov methods do not require large ancilla registers or multi-controlled target operations, running directly on the system qubits via un-assisted state preparation and real-time evolution (Parrish et al., 2019).
-* **Rapid Ground and Excited State Extraction:** Unlike variational approaches (VQE) that struggle to resolve excited states without severe penalty functions, solving the small projected matrix equation automatically yields a spectrum of both ground and low-lying excited states simultaneously (Stair et al., 2020).
-* **No Variational Optimization Landscapes:** Because the final step solves a deterministic generalized eigenvalue problem classically, these methods completely bypass the barren plateaus, local minima, and erratic optimization landscapes that plague VQE algorithms (Motta et al., 2020).
+* **Extreme Space Efficiency on Quantum Hardware:** Quantum Krylov methods do not require the multi-ancilla registers of phase estimation: QLanczos runs without ancillae (Motta et al., 2020), and Hadamard-test estimation of off-diagonal elements uses a single ancilla, which symmetry-based multi-fidelity estimation can avoid (Cortes & Gray, 2022).
+* **Rapid Ground and Excited State Extraction:** Unlike variational approaches (VQE), whose extensions to excited states grapple with optimization challenges, solving the small projected matrix equation yields both ground and low-lying excited states simultaneously (Motta et al., 2020; Cortes & Gray, 2022; Tkachenko et al., 2024).
+* **No Variational Optimization Landscapes:** Because the final step solves a deterministic generalized eigenvalue problem classically, these methods completely bypass the barren plateaus, local minima, and erratic optimization landscapes that plague VQE algorithms (Motta et al., 2020; Cortes & Gray, 2022).
 
 ---
 
 ## 4. Disadvantages of Krylov Subspace Methods
-* **The "Ill-Conditioned Matrix" Wall:** As the size of the non-orthogonal quantum Krylov subspace $m$ increases, the basis states can become nearly linearly dependent. This causes the overlap matrix $S$ to become highly ill-conditioned (singular values close to zero), making the classical generalized eigenvalue problem highly sensitive to sampling noise (Cortes et al., 2022; Eom et al., 2024).
-* **Classical Post-Processing Bottleneck:** For very high accuracy, the dimension of the classical matrices processed after quantum execution scales quadratically with $m$, limiting the maximum practical subspace size due to matrix inversion instabilities.
-* **Dependence on Initial State Quality:** If the reference state $|\psi_0\rangle$ has a vanishingly small overlap with the true target state $|\Psi_{\text{exact}}\rangle$, the Krylov subspace will converge incredibly slowly, requiring an impractically large $m$ to resolve the correct energy states (Stair et al., 2020).
+* **The "Ill-Conditioned Matrix" Wall:** As the size of the non-orthogonal quantum Krylov subspace $m$ increases, the basis states can become nearly linearly dependent. This causes the overlap matrix $S$ to become highly ill-conditioned (singular values close to zero), making the classical generalized eigenvalue problem highly sensitive to sampling noise (Stair et al., 2020; Cortes & Gray, 2022).
+* **Dependence on Initial State Quality:** If the reference state $|\psi_0\rangle$ has a vanishingly small overlap with the true target state $|\Psi_{\text{exact}}\rangle$, the Krylov subspace will converge slowly, requiring a large $m$ to resolve the correct energy states; convergence depends on the overlap of the guess vector with the true solution (Cortes & Gray, 2022; Piccinelli et al., 2026).
 
 ---
 
 ## 5. Algorithmic Accelerations and Hybrid Variants
-* **Regularized Singular Value Decomposition (SVD):** To counter the ill-conditioned behavior of the overlap matrix $S$, modern algorithms employ truncated SVD or thresholding schemes. This discards noisy, near-zero singular values before solving the generalized eigenvalue problem, restoring stability under shot noise (Cortes et al., 2022).
-* **Randomized & Sample-Based Krylov:** Recent developments leverage randomized sample-based techniques (such as combining Krylov methods with qDRIFT-style sampling) to dramatically cut down the circuit execution times needed to populate the subspace matrices without forfeiting accuracy guarantees (Piccinelli, 2025).
-* **Real/Imaginary Time Combinations:** Hybrid strategies use short imaginary-time steps to rapidly clear out high-energy noise from the reference state, paired with real-time evolution to map the local active subspace efficiently (Eom et al., 2024).
+* **Regularized Singular Value Decomposition (SVD):** To counter the ill-conditioned behavior of the overlap matrix $S$, modern algorithms employ truncated SVD or thresholding schemes. This zeroes near-zero singular values of $S$ when its inverse is constructed, or applies a regularization threshold, before solving the generalized eigenvalue problem (Cortes & Gray, 2022; Piccinelli et al., 2026).
+* **Randomized & Sample-Based Krylov:** Recent developments combine sample-based Krylov quantum diagonalization (SKQD) with qDRIFT randomized compilation of the propagator (SqDRIFT), shortening the time-evolution circuits from which samples are collected while retaining SKQD's convergence guarantees (Piccinelli et al., 2026).
 
 ---
 
 ## References
-* **Cortes, C. L., Khan, S., & Gray, S. K.** (2022). Fast and noise-resilient quantum Krylov subspace methods for quantum chemistry. *The Journal of Chemical Physics*, *156*(17). https://doi.org/10.1063/5.0084591
-* **Eom, J., Lee, J., & Choi, M.-S.** (2024). Noise-robust quantum Krylov subspace method via optimal time step selection. *Quantum Information Processing*, *23*, 112. https://doi.org/10.1007/s11128-024-04312-y
-* **Motta, M., Sun, C., Tan, A. T., O’Rourke, M. J., Ye, E., Georgescu, I., Vittorini, O., Austin, A. M., & Chan, G. K.-L.** (2020). Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution. *Nature Physics*, *16*(2), 205–211. https://doi.org/10.1038/s41567-019-0704-4
-* **Parrish, R. M., Hohenstein, E. G., McMahon, P. L., & Martínez, T. J.** (2019). Quantum computation of electronic transitions using a variational quantum eigensolver framework. *Physical Review Letters*, *122*(23), Article 230401. https://doi.org/10.1103/PhysRevLett.122.230401
-* **Piccinelli, S.** (2025). *Quantum chemistry with provable convergence via randomized sample-based Krylov quantum diagonalization*. arXiv preprint arXiv:2508.02578.
-* **Stair, N. H., Alenciar, R., & Evangelista, F. A.** (2020). A multireference quantum Krylov subspace algorithm for electronic structure. *Journal of Chemical Theory and Computation*, *16*(2), 1067–1074. https://doi.org/10.1021/acs.jctc.9b01125
+* **Cortes, C. L., & Gray, S. K.** (2022). Quantum Krylov subspace algorithms for ground- and excited-state energy estimation. *Physical Review A*, *105*(2), 022417. https://doi.org/10.1103/PhysRevA.105.022417 (arXiv:2109.06868)
+* **Motta, M., Sun, C., Tan, A. T. K., O’Rourke, M. J., Ye, E., Minnich, A. J., Brandão, F. G. S. L., & Chan, G. K.-L.** (2020). Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution. *Nature Physics*, *16*(2), 205–210. https://doi.org/10.1038/s41567-019-0704-4
+* **Piccinelli, S., Baiardi, A., Barison, S., Rossmannek, M., Carrera Vazquez, A., Tacchino, F., Mensa, S., Altamura, E., Alavi, A., Motta, M., Robledo-Moreno, J., Kirby, W., Sharma, K., Mezzacapo, A., & Tavernelli, I.** (2026). *Quantum chemistry with provable convergence via randomized sample-based Krylov quantum diagonalization*. arXiv preprint arXiv:2508.02578 (v2, January 2026).
+* **Stair, N. H., Huang, R., & Evangelista, F. A.** (2020). A multireference quantum Krylov algorithm for strongly correlated electrons. *Journal of Chemical Theory and Computation*, *16*(4), 2236–2245. https://doi.org/10.1021/acs.jctc.9b01125
+* **Takahashi, K., & del Campo, A.** (2025). Krylov subspace methods for quantum dynamics with time-dependent generators. *Physical Review Letters*, *134*, 030401. https://doi.org/10.1103/PhysRevLett.134.030401 (arXiv:2408.08383)
+* **Tkachenko, N. V., Cincio, L., Boldyrev, A. I., Tretiak, S., Dub, P. A., & Zhang, Y.** (2024). Quantum Davidson algorithm for excited states. *Quantum Science and Technology*, *9*, 035012. https://doi.org/10.1088/2058-9565/ad3a97
