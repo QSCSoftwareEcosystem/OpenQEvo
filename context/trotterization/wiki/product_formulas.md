@@ -59,8 +59,9 @@ corrected formulas extend this to higher order
 (`trotter-corrected-high-order-formulas`). Norm-aware splittings that put the
 dominant part outside reach similar per-step orders at a higher per-step cost
 (`trotter-norm-aware-partial-strang`,
-`trotter-norm-aware-lambda-second-order`). None is a registered method; all are
-built from Pauli rotations, so they fit OpenQEvo's operation sequences. This is
+`trotter-norm-aware-lambda-second-order`). OpenQEvo executes the second-order
+corrector as `trotter_s2_corrected`; the other formulas are user-built from
+Pauli rotations. This is
 the product-formula alternative to the `interaction_picture` reference on the
 same H0/V split.
 

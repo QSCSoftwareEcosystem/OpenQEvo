@@ -22,7 +22,12 @@ from openqevo.hamiltonian import (
     hamiltonian_provenance,
     term_labels,
 )
-from openqevo.operations import COMPOSITION_STAGES, trotter_operation_sequence
+from openqevo.methods.advanced import _reference_indices
+from openqevo.operations import (
+    COMPOSITION_STAGES,
+    corrected_trotter_operation_sequence,
+    trotter_operation_sequence,
+)
 from openqevo.registry import register
 from openqevo.result import (
     EvolutionCosts,
@@ -314,6 +319,88 @@ class TrotterEighthOrder(TrotterFourthOrder):
     order = 8
 
 
+@register("trotter_s2_corrected")
+class TrotterSecondOrderCorrected(EvolutionMethod):
+    """Second-order formula with a once-per-run symplectic corrector."""
+
+    description = (
+        "e^C [S2(dt)]^n e^-C for H = A + V, C = (dt^2/24)[A, V] "
+        "(Bagherimehrab et al., arXiv:2409.08265)"
+    )
+    source = "openqevo"
+
+    def evolve(
+        self,
+        terms: HamiltonianInput,
+        t: float,
+        **params: Any,
+    ) -> NDArray[np.complexfloating]:
+        """Approximate exp(-i H t) for a PauliHamiltonian H = A + V.
+
+        Parameters
+        ----------
+        terms : PauliHamiltonian
+            Hamiltonian; A is the reference group, V the remaining terms.
+        t : float
+            Total evolution time.
+        **params
+            steps : int
+                Number of second-order steps (required).
+            reference_term_indices : sequence of int
+                Indices of A; defaults to the diagonal (I/Z) terms.
+        """
+        return self._sequence(terms, t, params).to_unitary()
+
+    def run(
+        self,
+        terms: HamiltonianInput,
+        t: float,
+        **params: Any,
+    ) -> EvolutionResult:
+        representation = _result_representation(params)
+        raw_sequence = self._sequence(terms, t, params)
+        sequence = raw_sequence.compact_adjacent()
+        circuit = sequence.compile_reference()
+        costs = EvolutionCosts(
+            formula_level_pauli_operations=len(raw_sequence.operations),
+            adjacent_merged_pauli_operations=len(sequence.operations),
+            compiled_one_qubit_gates=circuit.one_qubit_gates,
+            compiled_two_qubit_gates=circuit.two_qubit_gates,
+            circuit_depth=circuit.depth,
+        )
+        output = _select_output(
+            representation=representation,
+            unitary_factory=raw_sequence.to_unitary,
+            sequence=sequence,
+            circuit=circuit,
+        )
+        return _trotter_result(
+            method=self,
+            terms=terms,
+            t=t,
+            steps=raw_sequence.metadata["steps"],
+            labels=term_labels(terms),
+            output=output,
+            representation=representation,
+            costs=costs,
+            extra_parameters={
+                "reference_term_indices": raw_sequence.metadata[
+                    "reference_term_indices"
+                ]
+            },
+        )
+
+    @staticmethod
+    def _sequence(terms: HamiltonianInput, t: float, params: dict[str, Any]) -> Any:
+        if not isinstance(terms, PauliHamiltonian):
+            raise TypeError("trotter_s2_corrected requires a PauliHamiltonian.")
+        steps = _step_count(params)
+        reference = _reference_indices(terms, params, len(terms.terms))
+        return corrected_trotter_operation_sequence(
+            terms, t, steps=steps, reference_indices=reference
+        )
+
+
 @register("exact")
 class ExactEvolution(EvolutionMethod):
     """Exact time evolution via direct matrix exponentiation.
@@ -383,6 +470,7 @@ def _trotter_result(
     output: Any,
     representation: str,
     costs: EvolutionCosts,
+    extra_parameters: dict[str, Any] | None = None,
 ) -> EvolutionResult:
     return EvolutionResult(
         output=output,
@@ -393,6 +481,7 @@ def _trotter_result(
             "evolution_time": float(t),
             "steps": steps,
             "term_order": list(labels),
+            **(extra_parameters or {}),
         },
         costs=costs,
         hamiltonian=hamiltonian_provenance(terms),

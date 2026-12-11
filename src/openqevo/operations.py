@@ -20,6 +20,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from openqevo.hamiltonian import PauliHamiltonian, PauliTerm
+from openqevo.workloads import _pauli_commutator, pauli_words_commute
 
 OPERATION_SEQUENCE_SCHEMA_VERSION = "openqevo-operation-sequence/v1"
 REFERENCE_CIRCUIT_SCHEMA_VERSION = "openqevo-reference-circuit/v1"
@@ -404,6 +405,99 @@ def trotter_operation_sequence(
             "steps": int(steps),
             "evolution_time": float(t),
             "hamiltonian_sha256": hamiltonian.sha256,
+        },
+    )
+
+
+def corrected_trotter_operation_sequence(
+    hamiltonian: PauliHamiltonian,
+    t: float,
+    *,
+    steps: int,
+    reference_indices: Sequence[int],
+) -> OperationSequence:
+    """Second-order formula with a symplectic corrector for H = A + V.
+
+    ``U = e^C S2(dt)^steps e^-C`` with ``C = (dt^2/24)[A, V]`` and the
+    reference terms A outermost (Bagherimehrab et al., arXiv:2409.08265,
+    Sec. 3.2). Each group must commute internally. ``e^C`` is applied as one
+    product of Pauli rotations of the expansion of ``[A, V]``; its splitting
+    error is second order in C and is paid once per run.
+    """
+    if not isinstance(hamiltonian, PauliHamiltonian):
+        raise TypeError("Operation output requires a canonical PauliHamiltonian.")
+    if isinstance(steps, bool) or not isinstance(steps, Integral) or steps < 1:
+        raise ValueError("'steps' must be a positive integer.")
+    reference = tuple(reference_indices)
+    perturbation = tuple(
+        index for index in range(len(hamiltonian.terms)) if index not in reference
+    )
+    if not perturbation:
+        raise ValueError("The perturbation (non-reference) group must not be empty.")
+    words = [term.pauli_word for term in hamiltonian.terms]
+    for group in (reference, perturbation):
+        if any(
+            not pauli_words_commute(words[i], words[j])
+            for position, i in enumerate(group)
+            for j in group[position + 1 :]
+        ):
+            raise ValueError(
+                "Reference and perturbation terms must each commute internally."
+            )
+
+    dt = float(t) / int(steps)
+    half = dt / 2.0
+    schedule: list[tuple[int, float]] = []
+    for _ in range(int(steps)):
+        schedule.extend((index, half) for index in reference + perturbation)
+        schedule.extend((index, half) for index in reversed(reference + perturbation))
+    s2_operations = [
+        _operation_from_term(hamiltonian, index, time) for index, time in schedule
+    ]
+
+    def group_sum(group: tuple[int, ...]) -> dict[str, complex]:
+        return {words[i]: complex(hamiltonian.terms[i].coefficient) for i in group}
+
+    # [A, V] = iK with K Hermitian, so e^C = exp(-i (-dt^2/24) K).
+    commutator = _pauli_commutator(group_sum(reference), group_sum(perturbation))
+    corrector = [(word, value.imag) for word, value in commutator.items()]
+    corrector = [(word, k) for word, k in corrector if abs(k) > 1e-14]
+    corrector_time = dt * dt / 24.0
+    qubit_order = hamiltonian.terms[0].qubit_order or ()
+    corrector_operations = [
+        PauliEvolutionOperation(
+            term_index=len(words) + position,
+            coefficient=k,
+            pauli_word=word,
+            qubit_order=qubit_order,
+            time=-corrector_time,
+        )
+        for position, (word, k) in enumerate(corrector)
+    ]
+    inverse = [
+        PauliEvolutionOperation(
+            term_index=op.term_index,
+            coefficient=op.coefficient,
+            pauli_word=op.pauli_word,
+            qubit_order=op.qubit_order,
+            time=corrector_time,
+        )
+        for op in reversed(corrector_operations)
+    ]
+    return OperationSequence(
+        n_qubits=hamiltonian.n_qubits,
+        operations=tuple(inverse + s2_operations + corrector_operations),
+        metadata={
+            "method_family": "corrected-trotter-suzuki",
+            "order": 2,
+            "steps": int(steps),
+            "evolution_time": float(t),
+            "hamiltonian_sha256": hamiltonian.sha256,
+            "reference_term_indices": list(reference),
+            "corrector_terms": [
+                {"term_index": len(words) + position, "pauli_word": w, "coefficient": k}
+                for position, (w, k) in enumerate(corrector)
+            ],
         },
     )
 
